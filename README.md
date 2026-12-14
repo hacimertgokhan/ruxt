@@ -8,8 +8,8 @@
 </p>
 
 <p align="center">
-  <a href="https://ruxt.hacimertgokhan.com/">Website</a> ·
-  <a href="docs/guide.md">Routing guide</a> ·
+  <a href="https://ruxt.tech/">Website</a> ·
+  <a href="https://ruxt.tech/docs/">Documentation</a> ·
   <a href="examples/native.rs">Rust example</a> ·
   <a href="docs/benchmarks.md">Benchmarks</a>
 </p>

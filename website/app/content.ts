@@ -196,6 +196,11 @@ ruxt bundle .
           "Use scoped hooks for API behavior. Keep user and resource authorization in the application. A shared bearer token cannot distinguish users. Keep HTTPS and edge rate limits enabled.",
           "API davranışını ilgili dizinde tanımla. Kullanıcı ve kaynak yetkilendirmesini uygulamada yönet. Ortak anahtar kullanıcıları ayırt edemez. HTTPS ve istek sınırları etkin kalsın.",
         ),
+        `export default function methods(request) {
+  if (!["GET", "HEAD", "POST"].includes(request.method)) {
+    return { status: 405, body: { error: "Method not allowed" } };
+  }
+}`,
       ],
     ],
     [
