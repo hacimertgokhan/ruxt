@@ -67,7 +67,6 @@ try {
   );
 } catch {}
 const theme = document.querySelector("#theme");
-const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#matrix");
 let redraw = () => {};
 theme.onclick = () => {
@@ -103,38 +102,29 @@ if (canvas) {
       if (ctx.isPointInPath(logo, 1 + x * 0.45, 3 + y * 0.45))
         dots.push([x - 33, y - 27.5]);
     }
-  let w,
-    h,
-    step,
-    frame,
-    shown = false,
-    pointer = null,
-    last = -100;
   function dot(x, y, r) {
     ctx.moveTo(x + r, y);
     ctx.arc(x, y, r, 0, Math.PI * 2);
   }
-  function paint(t) {
-    if (shown && !motion.matches) frame = requestAnimationFrame(paint);
-    if (t - last < 33) return;
-    last = t;
-    const time = motion.matches ? 0 : t * 0.001;
-    ctx.clearRect(0, 0, w, h);
+  redraw = () => {
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    const scale = Math.min(devicePixelRatio, 2);
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const step = Math.min(h / 69, w / 95);
     const light = root.classList.contains("light");
     for (const direction of [-1, 1]) {
       for (let band = 0; band < 6; band++) {
         ctx.beginPath();
         for (let j = -35; j <= 35; j++) {
-          const bend =
-            Math.abs(j) * 0.57 +
-            Math.sin(time * 1.7 + band * 0.7 + j * 0.07) * 1.8;
+          const bend = Math.abs(j) * 0.57;
           const offset = direction * (39 + band * 9.4 + bend);
           const x = w / 2 + offset * step;
           const y = h / 2 + j * step;
-          const pulse =
-            0.5 + 0.5 * Math.cos(time * 2.3 - band * 1.1 + j * 0.08);
-          dot(x, y, step * (0.12 + 0.21 * pulse));
-          dot(x + direction * step * 1.2, y, step * (0.06 + 0.12 * pulse));
+          dot(x, y, step * 0.26);
+          dot(x + direction * step * 1.2, y, step * 0.14);
         }
         ctx.fillStyle = "rgba(48,91,255," + (0.97 - band * 0.14) + ")";
         ctx.fill();
@@ -142,47 +132,12 @@ if (canvas) {
     }
     ctx.fillStyle = light ? "#10101a" : "#f6f6fc";
     ctx.beginPath();
-    for (const [u, v] of dots) {
-      let x = w / 2 + step * (u + Math.sin(v * 0.12 + time * 1.5) * 0.65);
-      let y = h / 2 + step * (v + Math.sin(u * 0.085 + time * 1.8) * 0.9);
-      let r =
-        step * (0.346 + 0.067 * Math.cos(time * 2.1 + u * 0.12 + v * 0.039));
-      if (pointer && !motion.matches) {
-        const dx = x - pointer.x,
-          dy = y - pointer.y;
-        const power = Math.exp(-(dx * dx + dy * dy) / (100 * step * step));
-        x += dx * 0.62 * power;
-        y += dy * 0.62 * power;
-        r *= 1 - 0.6 * power;
-      }
-      dot(x, y, r);
-    }
+    for (const [u, v] of dots)
+      dot(w / 2 + u * step, h / 2 + v * step, step * 0.35);
     ctx.fill();
-  }
-  redraw = () => {
-    cancelAnimationFrame(frame);
-    const scale = Math.min(devicePixelRatio, 2);
-    w = canvas.clientWidth;
-    h = canvas.clientHeight;
-    canvas.width = w * scale;
-    canvas.height = h * scale;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    step = Math.min(h / 69, w / 95);
-    last = -100;
-    paint(performance.now());
-  };
-  canvas.onpointermove = (e) => {
-    pointer = { x: e.offsetX, y: e.offsetY };
-  };
-  canvas.onpointerleave = () => {
-    pointer = null;
   };
   new ResizeObserver(redraw).observe(canvas);
-  new IntersectionObserver(([entry]) => {
-    shown = entry.isIntersecting;
-    redraw();
-  }).observe(canvas);
-  motion.addEventListener("change", redraw);
+  redraw();
 }
 function sprite(el) {
   const c = el.getContext("2d");

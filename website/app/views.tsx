@@ -82,31 +82,6 @@ export function Home({ tr }: { tr: boolean }) {
         </div>
         <canvas id="matrix" aria-hidden="true" />
       </section>
-      <div class="ticker">
-        <div class="track">
-          {[0, 1, 2, 3].map((i) => (
-            <div aria-hidden={i > 0 ? "true" : undefined}>
-              {[
-                "Rust",
-                "TypeScript",
-                "JavaScript",
-                "TSX",
-                "Axum",
-                "QuickJS",
-                "Cargo",
-                "npm",
-                "bun",
-                "pnpm",
-              ].map((item) => (
-                <span>
-                  {item}
-                  <img src="/mark.svg" alt="" />
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
       <section class="wrap showcase">
         <h2>{tr ? "Bir proje, üç dil." : "One project. Three languages."}</h2>
         <p>

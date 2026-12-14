@@ -260,11 +260,26 @@ footer {
   border-top: 1px solid var(--line);
 }
 footer .bar {
+  color: var(--copy);
+  font-size: 14px;
   height: auto;
   padding: 34px 0;
   flex-wrap: wrap;
 }
+footer .bar a:hover {
+  color: var(--blue);
+}
+.signature {
+  display: block;
+  padding: clamp(12px, 3vw, 44px) 0 clamp(24px, 4vw, 60px);
+}
+.signature svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 footer small {
+  font: 12px var(--mono);
   margin-right: auto;
   color: var(--muted);
 }
@@ -453,7 +468,7 @@ details {
     padding: 12px 3px;
   }
   footer small {
-    width: 60%;
+    width: 100%;
   }
 }
 .docs pre {
@@ -1500,42 +1515,6 @@ body:not(:has(.home)) .margins {
   height: clamp(360px, 33vw, 460px);
   display: block;
   margin-top: 28px;
-  touch-action: pan-y;
-}
-.ticker {
-  display: flex;
-  overflow: hidden;
-  border-block: 1px solid var(--line);
-  padding: 22px 0;
-}
-.track,
-.track div,
-.track span {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-}
-.track {
-  width: max-content;
-  animation: crawl 50s linear infinite;
-}
-.ticker:hover .track {
-  animation-play-state: paused;
-}
-.track span {
-  font-size: 24px;
-  letter-spacing: -0.025em;
-}
-.track img {
-  width: 26px;
-  margin: 0 28px;
-  filter: brightness(0) saturate(100%) invert(32%) sepia(88%) saturate(4227%)
-    hue-rotate(222deg);
-}
-@keyframes crawl {
-  to {
-    transform: translateX(-50%);
-  }
 }
 .showcase,
 .home .launchpad {
@@ -1766,11 +1745,16 @@ body:not(:has(.home)) .margins {
   gap: 12px;
 }
 .bottomLinks p {
+  margin: 0;
+  color: var(--copy);
+  line-height: 1.5;
   font-size: 15px;
   max-width: 32ch;
 }
 .bottomLinks b {
-  font-weight: 500;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: 15px;
 }
 .bottomLinks a:not(.brand) {
   color: var(--copy);
@@ -1968,16 +1952,6 @@ body:not(:has(.home)) .margins {
     height: 272px;
     margin-top: 34px;
   }
-  .ticker {
-    padding: 17px 0;
-  }
-  .track span {
-    font-size: 20px;
-  }
-  .track img {
-    width: 21px;
-    margin: 0 18px;
-  }
   .showcase h2,
   .home h2 {
     font-size: 38px;
@@ -2037,7 +2011,6 @@ body:not(:has(.home)) .margins {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .track,
   .orb i,
   .margins canvas {
     animation: none;

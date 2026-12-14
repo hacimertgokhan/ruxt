@@ -212,6 +212,24 @@ export default function Layout({
             {tr ? "Ruxt ile yapıldı" : "Built with Ruxt"} ↗
           </a>
         </div>
+        <a
+          class="wrap signature"
+          href={base + "/"}
+          aria-label={tr ? "Ruxt ana sayfa" : "Ruxt home"}
+        >
+          <svg viewBox="0 0 423 100" aria-hidden="true" fill="currentColor">
+            <path
+              fill="var(--action)"
+              transform="translate(-4 -10) scale(3.8)"
+              d="M1 28 15 3h9L10 28zm13 0 8-14 9 14h-8l-1-3-2 3z"
+            />
+            <path
+              fill-rule="evenodd"
+              d="M134 98V2h43c22 0 35 12 35 32 0 14-7 24-20 29l23 35h-25l-20-32h-14v32zm22-50h20c9 0 14-5 14-14s-5-14-14-14h-20z"
+            />
+            <path d="M218 27h21v40q0 15 13 15c10 0 16-7 16-19V27h21v71h-20V87q-7 13-24 13-27 0-27-29zM295 27h24l13 21 13-21h23l-24 35 25 36h-24l-14-22-14 22h-23l25-36zM384 7h21v20h18v17h-18v28q0 9 9 9h9v17h-14q-25 0-25-24V44h-11V27h11z" />
+          </svg>
+        </a>
       </footer>
     </>
   );
