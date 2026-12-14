@@ -1,12 +1,12 @@
 [package]
 name = "ruxt-web"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "File-based static sites and server-rendered pages in Rust"
 repository = "https://github.com/hacimertgokhan/ruxt"
 homepage = "https://ruxt.hacimertgokhan.com"
 readme = "README.md"
-license-file = "LICENSE"
+license = "Apache-2.0"
 keywords = ["web", "ssr", "static-site", "routing", "axum"]
 categories = ["web-programming::http-server", "command-line-utilities"]
 include = ["src/**","example/**","examples/**","tests/**","benches/**","docs/**","Cargo.*","README.md","LICENSE","!example/dist/**","!example/.ruxt-*/**"]

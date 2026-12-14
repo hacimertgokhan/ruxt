@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://github.com/hacimertgokhan/ruxt/actions/workflows/ci.yml"><img alt="Build and tests" src="https://github.com/hacimertgokhan/ruxt/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://github.com/hacimertgokhan/ruxt/releases"><img alt="Release" src="https://img.shields.io/github/v/release/hacimertgokhan/ruxt?color=284be8&label=release"></a>
+  <a href="LICENSE"><img alt="Apache License 2.0" src="https://img.shields.io/badge/license-Apache--2.0-485769"></a>
   <a href="https://github.com/hacimertgokhan/ruxt/blob/main/Cargo.toml"><img alt="Rust edition 2024" src="https://img.shields.io/badge/Rust-2024-151619"></a>
 </p>
 
@@ -30,7 +31,7 @@ Open [the homepage](http://127.0.0.1:3000/), then edit `example/pages/index.html
 ## Install with Cargo
 
 ```sh
-cargo install --git https://github.com/hacimertgokhan/ruxt --tag v0.2.0 --locked ruxt-web
+cargo install --git https://github.com/hacimertgokhan/ruxt --tag v0.2.1 --locked ruxt-web
 ```
 
 The package is **ruxt-web**. Both the executable and the Rust library are named **ruxt**. Use the Git URL above for this project. The crate named `ruxt` on crates.io is unrelated.
@@ -57,7 +58,7 @@ The static build excludes the server directory. Both CLI servers bind to loopbac
 
 ```toml
 [dependencies]
-ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.2.0" }
+ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.2.1" }
 ```
 
 ```rust
@@ -74,3 +75,7 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 cargo bench --locked --bench runtime
 ```
+
+## License
+
+Copyright 2026 Hacı Mert Gökhan. Licensed under the [Apache License, Version 2.0](LICENSE).

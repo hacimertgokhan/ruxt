@@ -21,5 +21,5 @@ jobs:
       - run: cargo +stable package --locked --no-verify
       - run: cargo +stable bench --locked --bench runtime
       - run: cargo +stable run --locked -- build example
-      - run: cargo +stable install cargo-audit --version 0.23.0 --locked
+      - run: cargo +stable install cargo-audit --version 0.23.0 --locked --debug
       - run: cargo +stable audit --deny warnings
