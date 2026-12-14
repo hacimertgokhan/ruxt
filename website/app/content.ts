@@ -51,28 +51,115 @@ export function chapters(tr: boolean) {
         "Boş bir dizinden çalışan bir TypeScript uygulamasına geç.",
       ),
       [
-        t("Install the CLI", "CLI kurulumu"),
+        t("Install Ruxt", "Ruxt kurulumu"),
         t(
-          "Install stable Rust, Cargo and a C compiler. Cargo builds the embedded QuickJS engine on the first install. The package is ruxt-web and the command is ruxt.",
-          "Kararlı Rust, Cargo ve bir C derleyicisi kur. Cargo ilk kurulumda QuickJS motorunu derler. Paket adı ruxt-web, komut adı ruxt.",
+          "Choose one installer. The first three commands install the same CLI from ruxt.tech and require Node.js 18 or later. Choose Cargo to build the pinned Rust release directly.",
+          "Tek bir kurulum yöntemi seç. İlk üç komut aynı CLI paketini ruxt.tech üzerinden kurar ve Node.js 18 veya üstünü gerektirir. Rust sürümünü doğrudan derlemek için Cargo seç.",
         ),
-        install,
       ],
       [
-        t("Start a project", "Proje başlat"),
+        t("Verify your environment", "Ortamı kontrol et"),
         t(
-          "Run these commands from the parent directory. Open http://127.0.0.1:3000 and edit journal/app/page.tsx. Save to reload the preview.",
-          "Üst dizinde komutları çalıştır. http://127.0.0.1:3000 adresini aç ve journal/app/page.tsx dosyasını düzenle. Kaydedince önizleme yenilenir.",
+          "Expect ruxt 0.5.0. If the command is missing, reopen the terminal and check the global bin directory of your package manager. For Cargo, include ~/.cargo/bin in PATH.",
+          "ruxt 0.5.0 görmelisin. Komut bulunamazsa terminali yeniden aç ve paket yöneticinin bin dizinini kontrol et. Cargo için ~/.cargo/bin PATH içinde olmalı.",
         ),
-        "ruxt new journal --ts\nruxt dev journal",
+        "ruxt --version",
       ],
       [
-        t("Check the result", "Sonucu kontrol et"),
+        t("Create the journal", "Günlük projesini oluştur"),
         t(
-          "In another terminal, request the starter API. The JSON response should contain the slug hello. Use --js instead of --ts for JSX.",
-          "Başka bir terminalde API’ye istek gönder. JSON yanıtında hello değerini görmelisin. JSX için --ts yerine --js kullan.",
+          "Run these commands in a directory where journal does not exist. The CLI creates a TypeScript project and an empty local Git repository. Omit --git if Git is unavailable. Keep the server running.",
+          "journal klasörünün olmadığı dizinde çalıştır. CLI bir TypeScript projesi ve boş Git deposu oluşturur. Git yoksa --git kullanma. Sunucuyu açık bırak.",
         ),
-        "curl http://127.0.0.1:3000/api/posts/hello",
+        "ruxt new journal --ts --git\nruxt dev journal",
+      ],
+      [
+        t("Find your files", "Dosyaları tanı"),
+        t(
+          "Open http://127.0.0.1:3000. You should see Ruxt journal. Each page.tsx produces HTML and each route.ts handles API requests. Only public assets belong in public/.",
+          "http://127.0.0.1:3000 adresini aç. Ruxt journal yazısını görmelisin. page.tsx sayfa oluşturur, route.ts API isteklerini işler. public/ içine yalnızca herkese açık dosyaları koy.",
+        ),
+        `journal/
+├── app/
+│   ├── layout.jsx
+│   ├── page.tsx
+│   ├── posts/[slug]/page.tsx
+│   └── api/posts/[slug]/route.ts
+├── public/style.css
+└── ruxt.config.json`,
+      ],
+      [
+        t("Build a first page", "İlk sayfayı yaz"),
+        t(
+          "Replace journal/app/page.tsx with the component below. Save the file and follow the new link. The existing post page reads the slug from the URL. The reader query sets the greeting.",
+          "journal/app/page.tsx içeriğini aşağıdaki bileşenle değiştir. Kaydet ve bağlantıyı aç. Yazı sayfası slug değerini adresten, karşılama adını reader parametresinden alır.",
+        ),
+        `export const title = "Field notes";
+export default function Home() {
+  const slug = "first-post";
+  return <main>
+    <h1>Field notes</h1>
+    <a href={\`/posts/\${slug}?reader=Alex\`}>
+      Read my first post
+    </a>
+  </main>;
+}`,
+      ],
+      [
+        t("Read the same data as JSON", "Aynı veriyi JSON olarak oku"),
+        t(
+          'In another terminal, request the API. Expect {"slug":"first-post"}. Change the final segment to compare the returned value against the page.',
+          'Başka terminalde API’yi çağır. {"slug":"first-post"} yanıtını bekle. Adresin son kısmını değiştirerek cevabı sayfayla karşılaştır.',
+        ),
+        "curl http://127.0.0.1:3000/api/posts/first-post",
+      ],
+      [
+        t("Choose how to ship", "Yayın şeklini seç"),
+        t(
+          "This project uses a dynamic page and an API, so stop dev with Ctrl+C and run the server below. A static export would only contain the explicitly selected pages. See Deployment for the preview and rollback workflow.",
+          "Dinamik sayfa ve API kullandığın için Ctrl+C ile geliştirme sunucusunu durdur ve aşağıdaki komutu çalıştır. Statik çıktı yalnızca belirtilen sayfaları içerir. Önizleme ve geri dönüş için Yayınlama bölümüne bak.",
+        ),
+        "ruxt routes journal\nruxt serve journal",
+      ],
+    ],
+    [
+      "cli",
+      t("CLI reference", "CLI komutları"),
+      t(
+        "Run commands from the directory containing journal. Only the new command creates a project.",
+        "journal dizininin bulunduğu üst dizinde çalıştır. Yalnızca new komutu proje oluşturur.",
+      ),
+      [
+        t("Select a template", "Şablon seç"),
+        t(
+          "Select one command. TypeScript is the default. --git creates a local main branch with no commits or remote. Existing directories are never replaced.",
+          "Tek komut seç. Varsayılan TypeScript. --git uzak depo ve commit olmadan yerel main dalı açar. Mevcut dizinin üzerine yazılmaz.",
+        ),
+        "ruxt new journal --ts --git\nruxt new journal --js --git\nruxt new journal --rust --git\nruxt new journal --live --git",
+      ],
+      [
+        t("Develop locally", "Yerelde geliştir"),
+        t(
+          "For TS and JS, inspect the route map then open localhost:3000. Dev reloads changes. Restart after editing policy. For Rust or Live run cd journal followed by cargo run.",
+          "TS ve JS için rota listesini incele, localhost:3000 adresini aç. Politika değişiminden sonra yeniden başlat. Rust ve Live için cd journal ve cargo run kullan.",
+        ),
+        "ruxt routes journal\nruxt dev journal",
+      ],
+      [
+        t("Prepare dependencies", "Bağımlılıkları hazırla"),
+        t(
+          "Run after changing approved imports. The bundle is read at server startup. It is not sent to the browser.",
+          "Onaylı paketler değiştiğinde çalıştır. Sunucu başlangıçta paketi okur, tarayıcıya göndermez.",
+        ),
+        "ruxt bundle journal",
+      ],
+      [
+        t("Static or dynamic", "Statik veya dinamik"),
+        t(
+          "Build and preview static files on port 4173. Use ruxt serve journal on port 3000 when you need dynamic TS pages or APIs. Preview does not run those handlers.",
+          "Statik çıktıyı 4173 portunda dene. Dinamik TS sayfaları ve API için 3000 portunda ruxt serve journal kullan. Önizleme bu işleyicileri çalıştırmaz.",
+        ),
+        "ruxt build journal\nruxt preview journal",
       ],
     ],
     [
@@ -113,6 +200,31 @@ export function chapters(tr: boolean) {
           "app/layout.jsx içine ekle. Ruxt en yakın düzenden başlayarak üst düzenlere ilerler. Göreli içe aktarmalarda uzantıyı yaz.",
         ),
         "export default function Layout({ children }) {\n  return <section>{children}</section>;\n}",
+      ],
+      [
+        t("Render in the browser", "Tarayıcıda oluştur"),
+        t(
+          "Add this export above the default component in journal/app/page.tsx. Only opted-in pages request the local module. Keep your server component intact.",
+          "journal/app/page.tsx içindeki ana bileşenin üstüne ekle. İstemci kodu yalnızca seçilen sayfalarda yüklenir. Sunucu bileşenini koru.",
+        ),
+        "export const client = true;",
+      ],
+      [
+        t("Load data after navigation", "Sayfa açıldığında veri al"),
+        t(
+          "Create journal/public/client.js with the code below. Start ruxt dev journal. The browser adds the API result below the heading. With JavaScript disabled, the original article link still works.",
+          "journal/public/client.js dosyasını oluştur. ruxt dev journal çalıştır. Tarayıcı başlık altına API yanıtını ekler. JavaScript kapalıyken ilk yazının bağlantısı çalışmaya devam eder.",
+        ),
+        `const line = document.createElement("p");
+document.querySelector("main").append(line);
+try {
+  const response = await fetch("/api/posts/first-post");
+  if (!response.ok) throw new Error("Request failed");
+  const post = await response.json();
+  line.textContent = "Latest post: " + post.slug;
+} catch {
+  line.textContent = "Posts unavailable";
+}`,
       ],
       [
         t("Runtime limits", "Çalışma sınırları"),
@@ -178,20 +290,42 @@ window.addEventListener("pagehide", () => feed.close());`,
         "HTTP işleyicilerinden JSON döndür.",
       ),
       [
-        "GET /api/posts/hello",
+        "GET /api/posts/first-post",
         t(
-          "Create app/api/posts/[slug]/route.js in a fresh project. Keep only one module per route. HEAD uses the GET handler.",
-          "Yeni projede app/api/posts/[slug]/route.js oluştur. Her rota için tek modül tut. HEAD isteği GET işleyicisini kullanır.",
+          "Replace journal/app/api/posts/[slug]/route.ts with this handler. The route parameter is a string. HEAD uses GET and omits the body.",
+          "journal/app/api/posts/[slug]/route.ts içeriğini bu işleyiciyle değiştir. Parametre bir metindir. HEAD, GET işleyicisini kullanır ve gövde göndermez.",
         ),
-        examples[1][2],
+        `type Input = { params: { slug: string }; body: unknown; status: number };
+export function GET({ params }: Input) {
+  return { slug: params.slug };
+}`,
       ],
       [
-        "POST /api/posts/hello",
+        "POST /api/posts/first-post",
         t(
-          "Append this handler to the same file. Send application/json and validate request.body before saving data. PUT, PATCH and DELETE are supported too.",
-          "Aynı dosyaya ekle. application/json gönder ve kaydetmeden önce request.body değerini doğrula. PUT, PATCH ve DELETE de desteklenir.",
+          "Append a POST handler to the same file. The handler validates the title and returns a preview. It does not persist data.",
+          "Aynı dosyaya POST işleyicisini ekle. Başlığı doğrular ve önizleme döndürür. Veriyi kaydetmez.",
         ),
-        "export function POST(request) {\n  request.status = 201;\n  return { received: request.body };\n}",
+        `export function POST(request: Input) {
+  const data = request.body;
+  if (!data || typeof data !== "object" ||
+      !("title" in data) || typeof data.title !== "string" ||
+      !data.title.trim() || data.title.length > 140) {
+    request.status = 400;
+    return { error: "Invalid title" };
+  }
+  return { slug: request.params.slug, title: data.title.trim() };
+}`,
+      ],
+      [
+        t("Test both outcomes", "İki sonucu da dene"),
+        t(
+          "The first request returns HTTP 200 and the second returns HTTP 400. The firewall requires application/json for nonempty request bodies.",
+          "İlk istek HTTP 200, ikincisi HTTP 400 döndürür. Dolu istek gövdelerinde application/json gerekir.",
+        ),
+        `url=http://127.0.0.1:3000/api/posts/first-post
+curl -i "$url" -H 'Content-Type: application/json' -d '{"title":"Hello"}'
+curl -i "$url" -H 'Content-Type: application/json' -d '{}'`,
       ],
     ],
     [
@@ -202,17 +336,31 @@ window.addEventListener("pagehide", () => feed.close());`,
         "Bağımlılıkları çalıştıkları ortama göre seç.",
       ),
       [
-        "npm · Bun · pnpm",
+        "npm · bun · pnpm",
         t(
           "From the app root with a package.json, install a pure JS dependency and esbuild. Use one package manager and commit its lockfile. List approved imports in ruxt.packages.json. Rebundle after updates.",
           "package.json bulunan proje kökünde saf JS paketini ve esbuild’i kur. Tek paket yöneticisi kullan, kilit dosyasını sakla. İzin verilen paketleri ruxt.packages.json içinde belirt. Güncellemeden sonra yeniden paketle.",
         ),
-        `npm install --ignore-scripts clsx@2.1.1
+        `cd journal
+npm init -y
+npm install --ignore-scripts clsx@2.1.1
 npm install --ignore-scripts -D esbuild@0.28.2
 echo '["clsx"]' > ruxt.packages.json
 ruxt bundle .
-# app/page.tsx
-# import clsx from "clsx";`,
+ruxt dev .`,
+      ],
+      [
+        t("Use the package", "Paketi kullan"),
+        t(
+          "Replace app/page.tsx in journal. The class name is computed by clsx on the server. If you use bun or pnpm, substitute bun add or pnpm add for npm install and use the same dependency versions.",
+          "journal içinde app/page.tsx dosyasını değiştir. Sınıf adı sunucuda clsx ile hesaplanır. bun veya pnpm için npm install yerine bun add veya pnpm add kullan ve sürümleri aynı tut.",
+        ),
+        `import clsx from "clsx";
+export default function Home() {
+  return <main className={clsx("journal", "ready")}>
+    <h1>Field notes</h1>
+  </main>;
+}`,
       ],
       [
         "Cargo",
@@ -295,11 +443,33 @@ ruxt bundle .
       "benchmarks",
       t("Benchmarks", "Ölçümler"),
       t(
-        "Measure routing and rendering in a preloaded project.",
-        "Önceden yüklenen projede rota ve oluşturma süresini ölç.",
+        "Compare tail latency, successful throughput and rejected requests on one Apple M4.",
+        "Apple M4 üzerinde gecikme, başarılı işlem hızı ve reddedilen istekleri karşılaştır.",
       ),
       [
-        t("Reproduce the run", "Ölçümü tekrarla"),
+        t("Load explorer", "Yük testi"),
+        t(
+          "Choose a workload and concurrent clients. Latencies are microseconds. Rates and percentiles show the median of three trial values. Counts and failure rates cover all three trials.",
+          "İş yükünü ve eşzamanlı istemci sayısını seç. Süreler mikrosaniye cinsindendir. Hız ve yüzdelik değerler üç turun medyanıdır. Hatalar ve oranlar üç turun toplamından hesaplanır.",
+        ),
+      ],
+      [
+        t("Where requests fail", "İstekler nerede reddediliyor?"),
+        t(
+          "With 32 clients, 68.32% of TSX page requests returned 503. The script dispatcher accepts eight concurrent jobs and rejects excess work. The native handler served the same HTML without errors in these trials. At eight clients, the TSX route returned no 503s.",
+          "32 istemcide TSX sayfasına giden isteklerin %68,32’si 503 aldı. Betik katmanı sekiz eşzamanlı iş kabul eder. Rust rotası aynı HTML’i bu testte hatasız sundu. Sekiz istemcide TSX rotasında 503 görülmedi.",
+        ),
+      ],
+      [
+        t("Run the full suite", "Tüm testleri çalıştır"),
+        t(
+          "From the main branch with stable Rust, Go, Node and Python 3, run the commands below. Each HTTP worker warms up with 20 requests and measures 1.5 seconds per trial. A local Go driver checks exact response bytes over HTTP/1.1. This test excludes TLS, storage and public network latency. SSE measures publication to receipt, without testing reconnects.",
+          "main dalında kararlı Rust, Go, Node ve Python 3 ile çalıştır. Her HTTP istemcisi 20 ısınma isteği ve tur başına 1,5 saniye ölçüm yapar. Go istemcisi yanıtları yerel HTTP/1.1 üzerinden bayt düzeyinde kontrol eder. TLS, disk ve internet gecikmesi hariçtir. SSE yayından alıma süreyi ölçer. Yeniden bağlanma ölçülmez.",
+        ),
+        "python3 scripts/load/run.py --smoke\npython3 scripts/load/run.py",
+      ],
+      [
+        t("In-process runtime", "Süreç içi ölçüm"),
         t(
           "From the v0.5.0 repository root on stable Rust, run the optimized benchmark. Reference machine: Apple M4, macOS 26.5, rustc 1.98.0.",
           "v0.5.0 deposunun kökünde kararlı Rust ile ölç. Referans makine Apple M4, macOS 26.5, rustc 1.98.0.",
@@ -307,7 +477,7 @@ ruxt bundle .
         "cargo bench --locked --bench runtime",
       ],
       [
-        t("HTTP comparison", "HTTP karşılaştırması"),
+        t("Single-client baseline", "Tek istemci referansı"),
         t(
           "Run with Python 3 and Node.js. Each server receives 100 warmups and 2,000 measured requests on one persistent loopback connection. Times include client overhead. Ruxt applies the firewall to both variants. TypeScript includes middleware and a fresh QuickJS runtime. Axum and Node use minimal handlers. This measures one JSON route without TLS or concurrency.",
           "Python 3 ve Node.js ile çalıştır. Her sunucuya kalıcı yerel bağlantıda 100 ısınma ve 2.000 ölçüm isteği gider. İstemci maliyeti dahildir. İki Ruxt yolunda güvenlik duvarı, TypeScript’te ayrıca ara katman ve yeni QuickJS ortamı var. Axum ve Node sade işleyiciler kullanır. Tek JSON rotası ölçülür. TLS ve eşzamanlı trafik yoktur.",

@@ -32,3 +32,5 @@ Run `python3 scripts/http_bench.py` in the repository with Node.js on PATH. This
 | Ruxt 0.5.0 TypeScript | 375.5 µs | 542.7 µs |
 
 Same Apple M4 as above. One Python client uses one persistent connection per server, with 100 warmup requests and 20 rotating batches of 100 sequential requests each. Elapsed times include the Python HTTP client. There is no TLS, external network, database or concurrent workload. Both Ruxt variants include request policy. The script route also executes JS middleware and starts a new QuickJS context. Axum and Node use minimal handlers. This is a single run and a narrow API comparison. Measure your own SSR, sustained throughput and streaming workloads separately.
+
+For concurrent clients, response validation, tail latency, rejections and stream delivery, see the [load suite](load.md). The Go client and fixture set differ from the sequential Python comparison.

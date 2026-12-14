@@ -25,6 +25,38 @@ function Code({ code }: { code: string }) {
     </pre>
   );
 }
+function Installer({ tr }: { tr: boolean }) {
+  const target = "https://ruxt.tech/cli-" + version + ".tgz";
+  const choices = [
+    ["npm", "npm i -g " + target],
+    ["bun", "bun add -g " + target],
+    ["pnpm", "pnpm add -g " + target],
+    ["Cargo", install],
+  ];
+  return (
+    <div class="installer">
+      <div>
+        {choices.map(([label, cmd], i) => (
+          <button data-manager={cmd} aria-pressed={i === 0 ? "true" : "false"}>
+            {label}
+          </button>
+        ))}
+        <button class="clip" hidden>
+          {tr ? "Kopyala" : "Copy"}
+        </button>
+      </div>
+      <div class="shell">
+        <span aria-hidden="true">$</span>
+        <code>{choices[0][1]}</code>
+      </div>
+      <p>
+        {tr
+          ? "Apple Silicon için hazır CLI. Diğer sistemlerde ilk çalıştırma Cargo, Git ve C derleyicisi gerektirir."
+          : "Prebuilt on Apple silicon. Other platforms need Cargo, Git and a C compiler on first use."}
+      </p>
+    </div>
+  );
+}
 export function Home({ tr }: { tr: boolean }) {
   const docs = tr ? "/tr/docs/" : "/docs/";
   return (
@@ -35,68 +67,84 @@ export function Home({ tr }: { tr: boolean }) {
             <b>v{version}</b>
             {tr ? "Canlı uygulamalar" : "Introducing Ruxt Live"} <span>→</span>
           </a>
-          <h1>
-            {tr ? "Rust ile modern" : "The Rust framework"}
-            <br />
-            {tr ? "web uygulamaları." : "for the web."}
-          </h1>
+          <h1>{tr ? "Rust ile web geliştir." : "Build the web with Rust."}</h1>
           <p>
             {tr
-              ? "TypeScript, JavaScript veya Rust ile sayfalar ve API’ler yaz. Tek bir Rust süreciyle sun ya da statik olarak yayınla."
-              : "Write pages and APIs in TypeScript, JavaScript or Rust. Serve them from one Rust process or export a static site."}
+              ? "Sayfaları TypeScript ile oluştur, API’leri Rust ile yaz ve canlı veriyi tarayıcıya aktar. Hepsi aynı projede."
+              : "Render pages in TypeScript, write APIs in Rust and stream updates to the browser. All in one project."}
           </p>
           <div class="buttons">
             <a class="primary" href={docs}>
-              {tr ? "Başla" : "Get started"} <span>→</span>
+              {tr ? "Belgeleri aç" : "Read the docs"} <span>→</span>
             </a>
-            <button hidden data-command={install}>
-              <span aria-hidden="true">$</span> cargo install{" "}
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-              >
-                <rect x="5" y="5" width="9" height="9" rx="2" />
-                <path d="M3 11H2V2H11V3" />
-              </svg>
-            </button>
-          </div>
-        </div>
-        <div class="create wrap">
-          <div
-            class="template"
-            role="group"
-            aria-label={tr ? "Proje şablonu" : "Project template"}
-          >
-            {[
-              ["TypeScript", "ts"],
-              ["JavaScript", "js"],
-              ["Rust", "rust"],
-              ["Live", "live"],
-            ].map(([label, key]) => (
-              <button
-                data-template={key}
-                aria-pressed={key === "ts" ? "true" : "false"}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div class="command">
-            <span>$</span>
-            <code id="cli">ruxt new studio --ts --git</code>
-            <button hidden id="copy-cli">
-              {tr ? "Kopyala" : "Copy"}
-            </button>
-          </div>
-          <div class="hint">
-            <span id="next-step">ruxt dev studio</span>
-            <a href={docs + "live/"}>SSR · CSR · SSE ↗</a>
+            <a href="#install">{tr ? "Ruxt’ı kur" : "Install Ruxt"} ↓</a>
           </div>
         </div>
         <canvas id="terrain" aria-hidden="true" />
+      </section>
+      <nav class="rail wrap">
+        {[
+          ["TypeScript", "routing"],
+          ["JavaScript", "api"],
+          ["Rust", "packages"],
+          ["SSR", "rendering"],
+          ["CSR", "live"],
+          ["SSE", "live"],
+          ["CLI", ""],
+        ].map(([name, key]) => (
+          <a href={docs + (key ? key + "/" : "")}>{name}</a>
+        ))}
+      </nav>
+      <section class="launchpad wrap" id="install">
+        <small>{tr ? "HIZLI BAŞLANGIÇ" : "QUICKSTART"}</small>
+        <h2>{tr ? "İlk projen, iki adımda." : "Two steps to localhost."}</h2>
+        <div class="duo">
+          <div>
+            <h3>
+              <b>1</b>
+              {tr ? "CLI’ı kur" : "Install the CLI"}
+            </h3>
+            <Installer tr={tr} />
+          </div>
+          <div>
+            <h3>
+              <b>2</b>
+              {tr ? "Şablonunu seç" : "Choose your starter"}
+            </h3>
+            <div class="create wrap">
+              <div
+                class="template"
+                role="group"
+                aria-label={tr ? "Proje şablonu" : "Project template"}
+              >
+                {[
+                  ["TypeScript", "ts"],
+                  ["JavaScript", "js"],
+                  ["Rust", "rust"],
+                  ["Live", "live"],
+                ].map(([label, key]) => (
+                  <button
+                    data-template={key}
+                    aria-pressed={key === "ts" ? "true" : "false"}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div class="command">
+                <span>$</span>
+                <code id="cli">ruxt new journal --ts --git</code>
+                <button hidden id="copy-cli">
+                  {tr ? "Kopyala" : "Copy"}
+                </button>
+              </div>
+              <div class="hint">
+                <span id="next-step">ruxt dev journal</span>
+                <a href={docs + "live/"}>SSR · CSR · SSE ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
       <section class="band">
         <div class="wrap demo">
@@ -137,10 +185,10 @@ export function Home({ tr }: { tr: boolean }) {
           <h2>{tr ? "Çalışma süreleri" : "Inside the runtime"}</h2>
           <p>
             {tr
-              ? "Tek bir JSON rotasında 2.000 yerel HTTP isteği. Değerler istemci ve sunucu süresini içerir."
-              : "One JSON endpoint, four implementations. Each measurement includes the local HTTP round trip on an Apple M4."}
+              ? "Tek JSON rotasındaki gecikmeyi karşılaştır. Raporda sunucu tarafı oluşturma, API, statik dosyalar ve canlı akışlar için 144 ölçüm turu var."
+              : "Compare a single JSON request here. Explore 144 load trials covering rendering, APIs, static files and live streams in the full report."}
           </p>
-          <a class="link" href={docs + "benchmarks/"}>
+          <a class="link" href={docs + "benchmarks/#measurements"}>
             {tr ? "Yöntemi incele" : "See methodology"} →
           </a>
         </div>
@@ -188,6 +236,57 @@ export function Home({ tr }: { tr: boolean }) {
         </div>
       </section>
     </main>
+  );
+}
+function LoadReport({ tr }: { tr: boolean }) {
+  return (
+    <section id="measurements">
+      <div class="selectors">
+        <label>
+          {tr ? "İş yükü" : "Workload"}
+          <select id="workload">
+            <option value="GET">GET · JSON</option>
+            <option value="SSR">SSR · HTML</option>
+            <option value="POST">POST · 4 KiB</option>
+            <option value="Static">Static · 16 KiB</option>
+            <option value="SSE">SSE · 20 Hz</option>
+          </select>
+        </label>
+        <label>
+          {tr ? "İstemci" : "Clients"}
+          <select id="clients">
+            <option>1</option>
+            <option>8</option>
+            <option selected>32</option>
+          </select>
+        </label>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{tr ? "Sunucu" : "Server"}</th>
+              <th data-rate="">OK/s</th>
+              <th>p50</th>
+              <th>p95</th>
+              <th>p99</th>
+              <th>{tr ? "Hata" : "Fail %"}</th>
+              <th>{tr ? "Adet" : "Errors"}</th>
+            </tr>
+          </thead>
+          <tbody />
+        </table>
+      </div>
+      <p class="measurement-note" role="status"></p>
+      <div class="references">
+        <a href={repo + "/blob/main/docs/load.md"}>
+          {tr ? "Tüm tablolar" : "Full report"} ↗
+        </a>
+        <a href={repo + "/blob/main/docs/results/0.5.0.json"}>
+          {tr ? "Ham sonuçlar" : "Trial data"} ↗
+        </a>
+      </div>
+    </section>
   );
 }
 function Comparison({ tr }: { tr: boolean }) {
@@ -260,7 +359,11 @@ export function Docs({ id, tr }: { id: string; tr: boolean }) {
   const index = (
     <nav>
       {list.map(([key, label]) => (
-        <a class={id === key ? "active" : ""} href={url(key)}>
+        <a
+          aria-current={id === key ? "page" : undefined}
+          class={id === key ? "active" : ""}
+          href={url(key)}
+        >
           {label}
         </a>
       ))}
@@ -270,6 +373,9 @@ export function Docs({ id, tr }: { id: string; tr: boolean }) {
     <main class="wrap docs">
       <aside>
         <strong>{tr ? "Belgeler" : "Documentation"}</strong>
+        <button class="find">
+          {tr ? "Belgelerde ara" : "Search docs"} <kbd>⌘ K</kbd>
+        </button>
         {index}
       </aside>
       <details>
@@ -279,15 +385,24 @@ export function Docs({ id, tr }: { id: string; tr: boolean }) {
         {index}
       </details>
       <article>
-        <small>RUXT / v{version}</small>
+        <small>
+          {tr ? "BELGELER" : "DOCS"} / v{version}
+        </small>
         <h1>{name}</h1>
         <p>{desc}</p>
         {parts.map(([title, text, code], j) => (
           <section id={"s" + j}>
-            <h2>{title}</h2>
+            <h2>
+              <a href={"#s" + j}>{title}</a>
+            </h2>
             <p>{text}</p>
-            {code && <Code code={code} />}
-            {id === "benchmarks" && j === 1 && <Comparison tr={tr} />}
+            {id === "" && j === 0 ? (
+              <Installer tr={tr} />
+            ) : (
+              code && <Code code={code} />
+            )}
+            {id === "benchmarks" && j === 0 && <LoadReport tr={tr} />}
+            {id === "benchmarks" && j === 4 && <Comparison tr={tr} />}
           </section>
         ))}
         {id === "deploy" && (

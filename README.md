@@ -16,6 +16,15 @@
 
 Build websites in **Rust, TypeScript or JavaScript**. Ruxt uses Axum for HTTP, Oxc for TS and JSX transforms, and QuickJS for server-side components. You can write a whole app without creating an HTML file.
 
+## Install the CLI
+
+```sh
+npm i -g https://ruxt.tech/cli-0.5.0.tgz
+ruxt --version
+```
+
+The [installer guide](installer/README.md) includes bun, pnpm and checksum verification. Apple silicon has a prebuilt executable. Other platforms build on first use with Cargo. See the [load explorer](https://ruxt.tech/docs/benchmarks/#measurements) for concurrency, rejections and event delivery.
+
 ## Start a project
 
 Use stable Rust, Cargo and a C compiler. The first build compiles QuickJS. For this repository, install the package named `ruxt-web` directly from GitHub.
@@ -30,8 +39,8 @@ Open [localhost:3000](http://127.0.0.1:3000/). Edit `journal/app/page.tsx` to se
 
 | Language | Create | Run | Dependencies |
 | --- | --- | --- | --- |
-| TypeScript / TSX | `ruxt new blog --ts` | `ruxt dev blog` | npm, Bun or pnpm |
-| JavaScript / JSX | `ruxt new blog --js` | `ruxt dev blog` | npm, Bun or pnpm |
+| TypeScript / TSX | `ruxt new blog --ts` | `ruxt dev blog` | npm, bun or pnpm |
+| JavaScript / JSX | `ruxt new blog --js` | `ruxt dev blog` | npm, bun or pnpm |
 | Rust | `ruxt new blog --rust` | `cargo run --manifest-path blog/Cargo.toml` | Cargo |
 
 ## Start a live dashboard
