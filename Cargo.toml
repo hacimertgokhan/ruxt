@@ -9,7 +9,7 @@ readme = "README.md"
 license = "Apache-2.0"
 keywords = ["web", "ssr", "static-site", "routing", "axum"]
 categories = ["web-programming::http-server", "command-line-utilities"]
-include = ["src/**","starter/**","!starter/dist/**","!starter/.ruxt-*/**","example/**","examples/**","tests/**","benches/**","scripts/http_bench.py","docs/**","Cargo.*","README.md","LICENSE","!example/dist/**","!example/.ruxt-*/**","!**/node_modules/**","!**/.env*","!**/*.pem","!**/*.key","!**/.ruxt-packages.json"]
+include = ["src/**","starter/**","!starter/dist/**","!starter/.ruxt-*/**","example/**","examples/**","!examples/**/dist/**","!examples/**/.ruxt-*/**","scripts/site_bench.py","tests/**","benches/**","scripts/http_bench.py","docs/**","Cargo.*","README.md","LICENSE","!example/dist/**","!example/.ruxt-*/**","!**/node_modules/**","!**/.env*","!**/*.pem","!**/*.key","!**/.ruxt-packages.json"]
 
 [lib]
 name = "ruxt"

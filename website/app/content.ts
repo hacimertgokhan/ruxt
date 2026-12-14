@@ -123,6 +123,61 @@ export default function Home() {
       ],
     ],
     [
+      "examples",
+      t("Example sites", "Örnek siteler"),
+      t(
+        "Build a four-page TSX journal and a playable JavaScript synthesizer. Inspect the files, change a route and verify a production export.",
+        "Dört sayfalı bir TSX günlüğü ve JavaScript ile çalınabilen bir sentezleyici derle. Dosyaları incele, bir rota değiştir ve yayın çıktısını doğrula.",
+      ),
+      [
+        t("Get the source", "Kaynak kodu indir"),
+        t(
+          "Install stable Rust, Cargo, Git and a C compiler. Run these commands from an empty working directory. The first build compiles QuickJS. All later commands assume the repository root and use its locked dependencies.",
+          "Kararlı Rust, Cargo, Git ve bir C derleyicisi kur. Boş bir çalışma dizininde başla. İlk derleme QuickJS’i derler. Diğer komutları depo kökünde çalıştır. Kilit dosyası bağımlılık sürümlerini sabitler.",
+        ),
+        "git clone --depth 1 https://github.com/hacimertgokhan/ruxt.git\ncd ruxt\ncargo build --locked\ncargo run --locked -- build examples/atlas\ncargo run --locked -- preview examples/atlas",
+      ],
+      [
+        t("Follow a page through Field Atlas", "Field Atlas sayfa akışı"),
+        t(
+          "Open http://127.0.0.1:4173/notes/ridge/. The page imports a shared Note component, which looks up a slug in app/notes.ts. The parent layout adds the header and footer. Inspect dist/notes/ridge/index.html with JavaScript disabled. The text and next link are already present.",
+          "http://127.0.0.1:4173/notes/ridge/ adresini aç. Sayfa, app/notes.ts içinde kısa adla arama yapan ortak Note bileşenini kullanır. Üst şablon başlığı ve alt bilgiyi ekler. JavaScript kapalıyken dist/notes/ridge/index.html dosyasını incele. Metin ve sonraki sayfa bağlantısı hazırdır.",
+        ),
+        'curl -fsS http://127.0.0.1:4173/notes/ridge/ | grep "The high ridge"',
+      ],
+      [
+        t("Add a fourth note", "Dördüncü notu ekle"),
+        t(
+          "Stop preview. Append an object with slug, title, time, text and detail to app/notes.ts. Use lake as the slug. Add public/lake.svg and create app/notes/lake/page.tsx as shown below. Append /notes/lake to staticRoutes in ruxt.config.json. Build again and restart preview. Check both the link from the dune and the return link to the ridge.",
+          "Önizlemeyi durdur. app/notes.ts dizisine slug, title, time, text ve detail alanlarını içeren bir kayıt ekle. Kısa adı lake olsun. public/lake.svg dosyasını ve aşağıdaki app/notes/lake/page.tsx sayfasını ekle. ruxt.config.json içindeki staticRoutes listesine /notes/lake ekle. Tekrar derleyip önizlemeyi başlat. Kum tepesinden göle ve gölden sırta geçişi kontrol et.",
+        ),
+        'import Note from "../note.tsx";\nexport const title = "The lake | Field Atlas";\nexport default function Page() {\n  return <Note slug="lake" />;\n}',
+      ],
+      [
+        t("Play Tones", "Tones ile ses üret"),
+        t(
+          "Stop the previous preview with Ctrl+C. Open the new preview and press A for C4 at 262 Hz. Switch from sine to triangle and play again. The page supplies the keys in HTML. The client export loads public/client.js, which creates an audio context after user input. No microphone or external audio files are used.",
+          "Önceki önizlemeyi Ctrl+C ile kapat. Yeni önizlemede A tuşuna bas ve C4 için 262 Hz değerini gör. Sinüs yerine üçgen dalga seçip tekrar çal. Tuşlar HTML içinde gelir. client bildirimi public/client.js dosyasını yükler. Ses bağlamı ilk etkileşimde oluşur. Mikrofon veya harici ses dosyası kullanılmaz.",
+        ),
+        "cargo run --locked -- build examples/tones\ncargo run --locked -- preview examples/tones",
+      ],
+      [
+        t("Check before publishing", "Yayın öncesi doğrulama"),
+        t(
+          "Run the check with Python 3.11 or later. It builds both sites twice in temporary directories, compares SHA-256 digests and checks internal links and assets. Publish the contents of one dist directory at the host root. A subdirectory mount requires rewriting root-relative links, including styles and scripts.",
+          "Python 3.11 veya üstüyle denetimi çalıştır. İki site geçici dizinlerde ikişer defa derlenir. SHA-256 özetleri, iç bağlantılar ve varlıklar kontrol edilir. Bir dist dizininin içeriğini alan adı köküne yükle. Alt dizinde yayın için stil ve betikler dahil köke göre verilen yolları güncelle.",
+        ),
+        "python3 scripts/site_bench.py --check",
+      ],
+      [
+        t("Troubleshoot missing pages", "Eksik sayfaları teşhis et"),
+        t(
+          "If build rejects a guarded or non-static page, inspect its parent middleware and route name. A [slug] handler needs a running server. For public static content create a concrete page per slug. Keep protected routes on serve. If preview still shows old content after a build, restart it to reload its snapshot.",
+          "Derleme korumalı veya dinamik bir sayfayı reddederse üst dizindeki ara katmanı ve rota adını incele. [slug] rotası çalışan sunucu gerektirir. Statik içerikte her kısa ad için ayrı bir sayfa oluştur. Korumalı rotaları serve ile sun. Yeni derlemeden sonra eski içerik görüyorsan önizlemeyi yeniden başlat.",
+        ),
+      ],
+    ],
+    [
       "cli",
       t("CLI reference", "CLI komutları"),
       t(
@@ -489,6 +544,21 @@ export default function Home() {
         t(
           "Median and p95 cover 31 batch averages. Script batches run 50 calls each, static batches 10,000. The timer excludes TLS, HTTP parsing, network, startup and the firewall. These numbers do not measure browser latency.",
           "Medyan ve p95, 31 grup ortalamasını kapsar. Betik gruplarında 50, statik gruplarda 10.000 çağrı var. Ağ, TLS, HTTP ayrıştırma, başlangıç ve güvenlik duvarı hariçtir. Tarayıcı gecikmesini ölçmez.",
+        ),
+      ],
+      [
+        t("Static build time", "Statik derleme süresi"),
+        t(
+          "Each sample launches a fresh release CLI, loads sources, renders routes and writes a new dist. One warmup per site precedes 31 shuffled rounds. The table gives median and nearest-rank p95 in milliseconds. Cargo compilation, output verification and cleanup are outside the timer. The OS file cache stays warm.",
+          "Her örnekte yeni bir CLI süreci kaynakları okur, rotaları işler ve yeni dist dizinini yazar. Site başına bir ısınma sonrası sırası karıştırılan 31 tur yapılır. Tablo medyanı ve en yakın sıra yöntemiyle p95 değerini milisaniye olarak gösterir. Cargo derlemesi, sonuç doğrulaması ve temizlik süreye dahil değildir. İşletim sistemi dosya önbelleği sıcaktır.",
+        ),
+        "python3 scripts/site_bench.py",
+      ],
+      [
+        t("Interpret the spread", "Dağılımı yorumla"),
+        t(
+          "The synthetic pages each render 24 paragraphs. They isolate growth in route count. Atlas includes SVG files and a shared layout. Tones ships browser code. A small site can spend more time in process startup and scheduling than rendering. Use repeated runs on the same machine before drawing a regression conclusion.",
+          "Her sentetik sayfa 24 paragraf üretir. Böylece rota sayısının etkisini inceleyebilirsin. Atlas SVG dosyaları ve ortak şablon, Tones tarayıcı kodu içerir. Küçük sitelerde süreç başlangıcı ve zamanlama, sayfa üretiminden daha uzun sürebilir. Performans kaybı sonucuna varmadan önce aynı makinede ölçümü tekrarla.",
         ),
       ],
     ],

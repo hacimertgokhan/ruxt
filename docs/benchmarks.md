@@ -34,3 +34,27 @@ Run `python3 scripts/http_bench.py` in the repository with Node.js on PATH. This
 Same Apple M4 as above. One Python client uses one persistent connection per server, with 100 warmup requests and 20 rotating batches of 100 sequential requests each. Elapsed times include the Python HTTP client. There is no TLS, external network, database or concurrent workload. Both Ruxt variants include request policy. The script route also executes JS middleware and starts a new QuickJS context. Axum and Node use minimal handlers. This is a single run and a narrow API comparison. Measure your own SSR, sustained throughput and streaming workloads separately.
 
 For concurrent clients, response validation, tail latency, rejections and stream delivery, see the [load suite](load.md). The Go client and fixture set differ from the sequential Python comparison.
+
+## Static site builds
+
+[Raw timings and file hashes](site-builds.json) · [Driver](../scripts/site_bench.py) · [Example sites](https://ruxt.tech/docs/examples/)
+
+| Input | HTML pages | Output bytes | Median (ms) | p95 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Tones, JSX and client module | 1 | 4,409 | 15.63 | 67.57 |
+| Field Atlas, TSX layout and SVG | 4 | 24,822 | 23.74 | 93.80 |
+| Synthetic | 1 | 694 | 15.85 | 92.76 |
+| Synthetic | 16 | 11,296 | 40.74 | 147.24 |
+| Synthetic | 64 | 45,280 | 122.13 | 270.83 |
+| Synthetic | 128 | 90,648 | 245.40 | 526.86 |
+
+One local Apple M4 run, macOS 26.5, arm64, rustc 1.98.0 and Ruxt 0.5.0. The release executable is compiled once before timing. Each observation measures wall time from starting a new CLI process through exit, including policy checks, source loading, rendering and disk writes. Output begins empty. OS caches are warm. Verification, teardown and Cargo compilation are excluded.
+
+The harness warms each project once and shuffles six workloads over 31 measured rounds using seed 17. Each synthetic route has its own TSX module rendering 24 paragraphs. Every build is checked for exact file membership, title and heading presence, internal targets and byte equality against its warmup. An invalid build aborts the run. The nearest-rank p95 is the 30th sorted observation of 31. Tail estimates are sensitive to scheduling and background work. Rerun on an idle machine before inferring a regression.
+
+The 128-page median was about twice the 64-page median in this run. The 1-page fixture still pays process startup costs. The two real projects exercise different code paths and assets. Their numbers do not establish a relative JSX vs TSX rendering speed. For client latency and rejection rates use the separate HTTP suite.
+
+```sh
+python3 scripts/site_bench.py --check
+python3 scripts/site_bench.py --output target/site-builds.json
+```

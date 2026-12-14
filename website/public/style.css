@@ -2218,3 +2218,26 @@ body:not(:has(.home)) .margins {
     top: 85%;
   }
 }
+.exampleLinks {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin: 18px 0 28px;
+}
+.docs .exampleLinks a {
+  color: var(--blue);
+  font-size: 15px;
+}
+.exampleLinks a:hover {
+  text-decoration: underline;
+}
+.buildStats caption {
+  text-align: left;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 14px 0;
+}
+.buildStats :is(th, td):not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

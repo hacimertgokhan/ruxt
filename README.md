@@ -43,6 +43,22 @@ Open [localhost:3000](http://127.0.0.1:3000/). Edit `journal/app/page.tsx` to se
 | JavaScript / JSX | `ruxt new blog --js` | `ruxt dev blog` | npm, bun or pnpm |
 | Rust | `ruxt new blog --rust` | `cargo run --manifest-path blog/Cargo.toml` | Cargo |
 
+## Build an example site
+
+| Project | Source | Live example |
+| --- | --- | --- |
+| Field Atlas · TSX layouts and illustrated articles | [Browse files](examples/atlas/) | [Read the journal](https://ruxt.tech/examples/atlas/) |
+| Tones · JSX and Web Audio | [Browse files](examples/tones/) | [Play the synth](https://ruxt.tech/examples/tones/) |
+
+From a checkout of main, run these commands with stable Rust and a C compiler. Replace atlas with tones to try the keyboard.
+
+```sh
+cargo run --locked -- build examples/atlas
+cargo run --locked -- preview examples/atlas
+```
+
+Visit http://127.0.0.1:4173/. The [walkthrough](https://ruxt.tech/docs/examples/) covers new routes and client modules. Run `python3 scripts/site_bench.py --check` for two clean builds of each project. See [build timings and methodology](docs/benchmarks.md#static-site-builds).
+
 ## Start a live dashboard
 
 ```sh

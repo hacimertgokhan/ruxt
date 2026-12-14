@@ -2,6 +2,7 @@
   "staticRoutes": [
     "/",
     "/docs",
+    "/docs/examples",
     "/docs/cli",
     "/docs/routing",
     "/docs/rendering",
@@ -15,6 +16,7 @@
     "/privacy",
     "/en",
     "/en/docs",
+    "/en/docs/examples",
     "/en/docs/cli",
     "/en/docs/routing",
     "/en/docs/rendering",
@@ -28,6 +30,7 @@
     "/en/privacy",
     "/tr",
     "/tr/docs",
+    "/tr/docs/examples",
     "/tr/docs/cli",
     "/tr/docs/routing",
     "/tr/docs/rendering",

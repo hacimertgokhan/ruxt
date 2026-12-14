@@ -389,6 +389,76 @@ export function Docs({ id, tr }: { id: string; tr: boolean }) {
             ) : (
               code && <Code code={code} />
             )}
+            {id === "examples" && (j === 1 || j === 3) && (
+              <div class="exampleLinks">
+                <a href={j === 1 ? "/examples/atlas/" : "/examples/tones/"}>
+                  {tr ? "Demoyu aç" : "Open demo"} ↗
+                </a>
+                <a
+                  href={
+                    repo +
+                    "/tree/main/examples/" +
+                    (j === 1 ? "atlas" : "tones")
+                  }
+                >
+                  {tr ? "Kaynak kod" : "View source"} ↗
+                </a>
+              </div>
+            )}
+            {id === "benchmarks" && j === parts.length - 2 && (
+              <>
+                <table class="buildStats">
+                  <caption>Ruxt 0.5.0 · Apple M4 · macOS 26.5</caption>
+                  <thead>
+                    <tr>
+                      <th>{tr ? "Proje" : "Site"}</th>
+                      <th>{tr ? "Medyan" : "Median"}</th>
+                      <th>p95</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Tones</td>
+                      <td>15.63 ms</td>
+                      <td>67.57 ms</td>
+                    </tr>
+                    <tr>
+                      <td>Field Atlas</td>
+                      <td>23.74 ms</td>
+                      <td>93.80 ms</td>
+                    </tr>
+                    <tr>
+                      <td>1 {tr ? "sayfa" : "page"}</td>
+                      <td>15.85 ms</td>
+                      <td>92.76 ms</td>
+                    </tr>
+                    <tr>
+                      <td>16 {tr ? "sayfa" : "pages"}</td>
+                      <td>40.74 ms</td>
+                      <td>147.24 ms</td>
+                    </tr>
+                    <tr>
+                      <td>64 {tr ? "sayfa" : "pages"}</td>
+                      <td>122.13 ms</td>
+                      <td>270.83 ms</td>
+                    </tr>
+                    <tr>
+                      <td>128 {tr ? "sayfa" : "pages"}</td>
+                      <td>245.40 ms</td>
+                      <td>526.86 ms</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="exampleLinks">
+                  <a href={repo + "/blob/main/docs/site-builds.json"}>
+                    {tr ? "Ham veriler" : "Raw samples"} ↗
+                  </a>
+                  <a href={repo + "/blob/main/scripts/site_bench.py"}>
+                    {tr ? "Ölçüm kodu" : "Benchmark source"} ↗
+                  </a>
+                </div>
+              </>
+            )}
             {id === "benchmarks" && j === 0 && <LoadReport tr={tr} />}
             {id === "benchmarks" && j === 4 && <Comparison tr={tr} />}
           </section>
