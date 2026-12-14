@@ -59,172 +59,213 @@ document.querySelectorAll(".docs pre").forEach((pre) => {
   copy(button, pre.textContent);
   pre.prepend(button);
 });
-// Pixel landscape. Cache the skyline and draw only the water highlights on each tick.
-const canvas = document.querySelector("#terrain");
-if (canvas) {
-  const ctx = canvas.getContext("2d");
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const sky = document.createElement("canvas");
-  const c = sky.getContext("2d");
-  let w,
-    h,
-    water,
-    frame,
-    active = false;
-  function paint() {
-    let seed = 7381;
-    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    w = canvas.width = sky.width = Math.round(canvas.clientWidth / 2);
-    h = canvas.height = sky.height = Math.round(canvas.clientHeight / 2);
-    water = Math.round(h * 0.67);
-    const gradient = c.createLinearGradient(0, 0, 0, water);
-    for (const [at, color] of [
-      [0, "#07070d"],
-      [0.18, "#0c0d20"],
-      [0.46, "#192665"],
-      [0.7, "#3c54c9"],
-      [0.92, "#8b86ff"],
-      [1, "#e2acfe"],
-    ])
-      gradient.addColorStop(at, color);
-    c.fillStyle = gradient;
-    c.fillRect(0, 0, w, h);
-    const x0 = w * 0.5,
-      y0 = water * 0.84,
-      r = h * 0.23;
-    const glow = c.createRadialGradient(x0, y0, r * 0.5, x0, y0, h * 0.62);
-    glow.addColorStop(0, "#ffb3dfcf");
-    glow.addColorStop(0.45, "#a07af44a");
-    glow.addColorStop(1, "#604dff00");
-    c.fillStyle = glow;
-    c.fillRect(0, 0, w, water);
-    for (let i = 0; i < (w * h) / 6; i++) {
-      c.fillStyle = random() < 0.5 ? "#08062923" : "#a0c2ff15";
-      c.fillRect(Math.floor(random() * w), Math.floor(random() * water), 1, 1);
-    }
-    for (let i = 0; i < w * 0.28; i++) {
-      const x = Math.floor(random() * w),
-        y = Math.floor(random() * h * 0.5);
-      c.fillStyle = "rgba(205,223,255," + random() * 0.75 + ")";
-      c.fillRect(x, y, 1, 1);
-      if (i % 26 === 1) {
-        c.fillRect(x - 1, y, 3, 1);
-        c.fillRect(x, y - 1, 1, 3);
-      }
-    }
-    const sun = c.createLinearGradient(0, y0 - r, 0, water);
-    sun.addColorStop(0, "#fff8e2");
-    sun.addColorStop(1, "#ffa48e");
-    c.fillStyle = sun;
-    for (let y = Math.ceil(y0 - r); y < water; y++) {
-      if (y > y0 - r * 0.1 && y % 6 === 0) continue;
-      const delta = Math.sqrt(r * r - (y - y0) ** 2);
-      c.fillRect(Math.round(x0 - delta), y, Math.round(delta * 2), 1);
-    }
-    const noise = Array.from({ length: 8192 }, () => random() - 0.5);
-    function ridge(x, seed) {
-      let sum = 0;
-      for (let scale = 64; scale >= 1; scale /= 2) {
-        const f = x / scale + seed + scale * 5,
-          a = Math.floor(f),
-          t = f - a;
-        sum += (noise[a] * (1 - t) + noise[a + 1] * t) * Math.pow(scale, 0.8);
-      }
-      return sum;
-    }
-    const dark = [
-      "#5860c8",
-      "#3647a2",
-      "#1b2b78",
-      "#0e1748",
-      "#080d26",
-      "#050718",
-    ];
-    for (let layer = 0; layer < 6; layer++) {
-      for (let x = 0; x < w; x++) {
-        const edge = Math.abs(x / w - 0.5) * 2;
-        const height =
-          water +
-          h * (0.02 + layer * 0.065) -
-          edge * h * (0.28 + layer * 0.048);
-        const y = Math.round(
-          height + ridge(x, layer * 600) * (edge + 0.16) * 0.8,
-        );
-        const bottom = layer > 3 ? h : water + layer * layer * h * 0.009;
-        if (y > bottom) continue;
-        c.fillStyle = dark[layer];
-        c.fillRect(x, y, 1, bottom - y);
-        if (layer < 4) {
-          c.fillStyle = "#b9c9ff42";
-          for (let k = 0; k < 4; k++)
-            c.fillRect(x, y + Math.round(random() * random() * 14), 1, 1);
-        } else if (random() > 0.6) {
-          const size = Math.ceil((3 + random() ** 3 * 21) * edge * (layer - 3));
-          c.fillStyle = dark[layer];
-          for (let i = 0; i < size; i++) {
-            const dx = Math.floor(((i % 5) * 0.08 + 0.03) * i * 0.55);
-            c.fillRect(x - dx, y - size + i, dx * 2 + 1, 1);
-          }
-        }
-      }
-      if (layer === 0) {
-        const lake = c.createLinearGradient(0, water, 0, h);
-        lake.addColorStop(0, "#868fed");
-        lake.addColorStop(0.34, "#2a4ebe");
-        lake.addColorStop(1, "#0b102d");
-        c.fillStyle = lake;
-        c.fillRect(0, water, w, h - water);
-        for (let i = 0; i < w * 3; i++) {
-          c.fillStyle = random() < 0.45 ? "#9ea6ff48" : "#12135742";
-          c.fillRect(
-            Math.round(random() * w),
-            Math.round(water + random() * (h - water)),
-            Math.ceil(random() * 8),
-            1,
-          );
-        }
-      }
-    }
-  }
-  function draw() {
-    ctx.drawImage(sky, 0, 0);
-    const t = motion.matches ? 0 : performance.now() / 1200;
-    for (let i = 0; i < 220; i++) {
-      const f = i / 220;
-      const x =
-        w / 2 + Math.sin(i * 200) * Math.cos(i * 31 + t) * h * (0.12 + f * 0.1);
-      ctx.fillStyle = "rgba(255,197,168," + 0.85 * (1 - f) + ")";
-      ctx.fillRect(
-        Math.floor(x),
-        Math.floor(water + f * f * (h - water)),
-        Math.ceil(1 + Math.sin(t + i) * 2 + f * 6),
-        1,
-      );
-    }
-    if (active && !motion.matches) frame = setTimeout(draw, 90);
-  }
-  function refresh() {
-    clearTimeout(frame);
-    paint();
-    draw();
-  }
-  new ResizeObserver(refresh).observe(canvas);
-  new IntersectionObserver(([entry]) => {
-    active = entry.isIntersecting;
-    refresh();
-  }).observe(canvas);
-  motion.addEventListener("change", refresh);
-}
-const menu = document.querySelector(".explore");
+const root = document.documentElement;
+try {
+  root.classList.toggle(
+    "light",
+    localStorage.getItem("ruxt-theme") === "light",
+  );
+} catch {}
+const theme = document.querySelector("#theme");
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const canvas = document.querySelector("#matrix");
+let redraw = () => {};
+theme.onclick = () => {
+  const light = root.classList.toggle("light");
+  try {
+    localStorage.setItem("ruxt-theme", light ? "light" : "dark");
+  } catch {}
+  redraw();
+};
+const menus = [...document.querySelectorAll("header details")];
+for (const m of menus)
+  m.addEventListener("toggle", () => {
+    if (m.open) for (const other of menus) if (m !== other) other.open = false;
+  });
 document.addEventListener("click", (e) => {
-  if (!menu.contains(e.target)) menu.open = false;
+  for (const m of menus)
+    if (!m.contains(e.target) || e.target.closest("a")) m.open = false;
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && menu.open) {
-    menu.open = false;
-    menu.querySelector("summary").focus();
-  }
+  if (e.key === "Escape")
+    for (const m of menus)
+      if (m.open) {
+        m.open = false;
+        m.querySelector("summary").focus();
+      }
 });
+if (canvas) {
+  const ctx = canvas.getContext("2d");
+  const logo = new Path2D("M1 28 15 3h9L10 28zm13 0 8-14 9 14h-8l-1-3-2 3z");
+  const dots = [];
+  for (let y = 0; y < 56; y++)
+    for (let x = 0; x < 68; x++) {
+      if (ctx.isPointInPath(logo, 1 + x * 0.45, 3 + y * 0.45))
+        dots.push([x - 33, y - 27.5]);
+    }
+  let w,
+    h,
+    step,
+    frame,
+    shown = false,
+    pointer = null,
+    last = -100;
+  function dot(x, y, r) {
+    ctx.moveTo(x + r, y);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+  }
+  function paint(t) {
+    if (shown && !motion.matches) frame = requestAnimationFrame(paint);
+    if (t - last < 33) return;
+    last = t;
+    const time = motion.matches ? 0 : t * 0.001;
+    ctx.clearRect(0, 0, w, h);
+    const light = root.classList.contains("light");
+    for (const direction of [-1, 1]) {
+      for (let band = 0; band < 6; band++) {
+        ctx.beginPath();
+        for (let j = -35; j <= 35; j++) {
+          const bend =
+            Math.abs(j) * 0.57 +
+            Math.sin(time * 1.7 + band * 0.7 + j * 0.07) * 1.8;
+          const offset = direction * (39 + band * 9.4 + bend);
+          const x = w / 2 + offset * step;
+          const y = h / 2 + j * step;
+          const pulse =
+            0.5 + 0.5 * Math.cos(time * 2.3 - band * 1.1 + j * 0.08);
+          dot(x, y, step * (0.12 + 0.21 * pulse));
+          dot(x + direction * step * 1.2, y, step * (0.06 + 0.12 * pulse));
+        }
+        ctx.fillStyle = "rgba(48,91,255," + (0.97 - band * 0.14) + ")";
+        ctx.fill();
+      }
+    }
+    ctx.fillStyle = light ? "#10101a" : "#f6f6fc";
+    ctx.beginPath();
+    for (const [u, v] of dots) {
+      let x = w / 2 + step * (u + Math.sin(v * 0.12 + time * 1.5) * 0.65);
+      let y = h / 2 + step * (v + Math.sin(u * 0.085 + time * 1.8) * 0.9);
+      let r =
+        step * (0.346 + 0.067 * Math.cos(time * 2.1 + u * 0.12 + v * 0.039));
+      if (pointer && !motion.matches) {
+        const dx = x - pointer.x,
+          dy = y - pointer.y;
+        const power = Math.exp(-(dx * dx + dy * dy) / (100 * step * step));
+        x += dx * 0.62 * power;
+        y += dy * 0.62 * power;
+        r *= 1 - 0.6 * power;
+      }
+      dot(x, y, r);
+    }
+    ctx.fill();
+  }
+  redraw = () => {
+    cancelAnimationFrame(frame);
+    const scale = Math.min(devicePixelRatio, 2);
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    step = Math.min(h / 69, w / 95);
+    last = -100;
+    paint(performance.now());
+  };
+  canvas.onpointermove = (e) => {
+    pointer = { x: e.offsetX, y: e.offsetY };
+  };
+  canvas.onpointerleave = () => {
+    pointer = null;
+  };
+  new ResizeObserver(redraw).observe(canvas);
+  new IntersectionObserver(([entry]) => {
+    shown = entry.isIntersecting;
+    redraw();
+  }).observe(canvas);
+  motion.addEventListener("change", redraw);
+}
+function sprite(el) {
+  const c = el.getContext("2d");
+  const mode = el.dataset.sprite;
+  for (let x = 0; x < 29; x++)
+    for (let y = 0; y < 29; y++) {
+      let ink;
+      const white = "#c4cbea",
+        blue = "#4b75ff",
+        mint = "#3edba6",
+        gold = "#ffbc27",
+        red = "#ff6383";
+      const disk = (a, b, r) => Math.hypot(x - a, y - b) <= r;
+      if (mode === "shell" && x >= 2 && x <= 26 && y >= 5 && y <= 23) {
+        ink = y < 10 ? white : blue;
+        if (y === 7 && [5, 8, 11].includes(x)) ink = red;
+        if (
+          (Math.abs(y - 16) === 10 - x && x >= 6) ||
+          (y === 19 && x >= 13 && x <= 20)
+        )
+          ink = "#fff";
+      }
+      if (
+        mode === "pointer" &&
+        x >= 6 &&
+        y >= x - 4 &&
+        y <= 22 - x * 0.32 &&
+        x < 25
+      )
+        ink = white;
+      if (
+        mode === "pointer" &&
+        x >= 11 &&
+        x <= 18 &&
+        y >= 15 &&
+        y < 27 &&
+        Math.abs(x - y * 0.5 - 4) < 2.2
+      )
+        ink = blue;
+      if (mode === "branch") {
+        if (
+          (x === 7 && y > 5 && y < 24) ||
+          (x === 21 && y >= 5 && y < 11) ||
+          (x >= 7 && x <= 21 && y === Math.round(17 - (x - 7) * 0.5))
+        )
+          ink = mint;
+        for (const [a, b] of [
+          [7, 5],
+          [21, 5],
+          [7, 23],
+        ])
+          if (disk(a, b, 4)) ink = disk(a, b, 1.8) ? undefined : mint;
+      }
+      if (
+        mode === "bolt" &&
+        y > 1 &&
+        y < 28 &&
+        ((y < 17 && x >= 16 - y * 0.72 && x < 21 - y * 0.55) ||
+          (y >= 12 && x > 21 - y * 0.56 && x < 34 - y * 0.93))
+      )
+        ink = gold;
+      if (
+        mode === "code" &&
+        Math.abs(y - 14) < 8 &&
+        Math.abs(Math.abs(x - 14) + Math.abs(y - 14) - 12) < 1.9
+      )
+        ink = red;
+      if (
+        mode === "box" &&
+        Math.abs(y - 14) + 0.52 * Math.abs(x - 14) < 12 &&
+        Math.abs(x - 14) < 12
+      )
+        ink =
+          y < 14 - Math.abs(x - 14) * 0.49 ? white : x > 14 ? blue : "#9277ff";
+      if (ink) {
+        c.fillStyle = ink;
+        c.beginPath();
+        c.arc(x * 4 + 3, y * 4 + 3, 1.62, 0, Math.PI * 2);
+        c.fill();
+      }
+    }
+}
+document.querySelectorAll("[data-sprite]").forEach(sprite);
 const cli = document.querySelector("#cli");
 if (cli) {
   const choices = document.querySelectorAll("[data-template]");
@@ -356,4 +397,11 @@ if (dashboard) {
         ? "Veriler yüklenemedi. GitHub bağlantısını kullan."
         : "Data unavailable. See the GitHub report.";
     });
+}
+const showcase = document.querySelector(".showcase");
+if (showcase) {
+  const margins = document.querySelector(".margins");
+  new IntersectionObserver(([entry]) =>
+    margins.classList.toggle("alternate", entry.isIntersecting),
+  ).observe(showcase);
 }

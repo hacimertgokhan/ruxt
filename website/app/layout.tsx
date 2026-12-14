@@ -20,7 +20,7 @@ export default function Layout({
       <header>
         <div class="wrap bar">
           {brand}
-          <nav>
+          <nav class="toplinks">
             <a href={base + "/docs/"}>{tr ? "Belgeler" : "Docs"}</a>
             <details class="explore">
               <summary>
@@ -79,7 +79,6 @@ export default function Layout({
             <a href={base + "/docs/benchmarks/"}>
               {tr ? "Ölçümler" : "Benchmarks"}
             </a>
-            <a href={repo + "/releases"}>{tr ? "Sürümler" : "Releases"}</a>
           </nav>
           <button
             hidden
@@ -99,15 +98,53 @@ export default function Layout({
             </svg>
             <kbd>⌘ K</kbd>
           </button>
-          <a class="lang" href={(tr ? "" : "/tr") + local + "/"}>
-            {tr ? "EN" : "TR"}
-          </a>
+          <button
+            id="theme"
+            aria-label={tr ? "Temayı değiştir" : "Toggle theme"}
+          >
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21 14A10 10 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z" />
+            </svg>
+          </button>
+          <details class="locale">
+            <summary>
+              {tr ? "🇹🇷" : "🇬🇧"} <span>{tr ? "Türkçe" : "English"}</span> ﹀
+            </summary>
+            <div>
+              <a href={local + "/"}>🇬🇧 English</a>
+              <a href={"/tr" + local + "/"}>🇹🇷 Türkçe</a>
+            </div>
+          </details>
           <a aria-label="GitHub" class="git" href={repo}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 .6a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.3c-3.4.7-4.1-1.4-4.1-1.4-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.3 1.8 1.3 1.1 1.9 2.9 1.4 3.6 1 .1-.8.4-1.4.8-1.7-2.7-.3-5.5-1.4-5.5-6 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.6.1-3.3 0 0 1-.3 3.3 1.2a12 12 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 3 .1 3.3.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.7-5.5 6 .5.4.9 1.2.9 2.4v3.2c0 .3.2.7.8.6A12 12 0 0 0 12 .6" />
             </svg>
             GitHub
           </a>
+          <details class="mobileMenu">
+            <summary aria-label={tr ? "Menü" : "Menu"}>
+              <svg
+                viewBox="0 0 24 24"
+                width="24"
+                height="24"
+                stroke="currentColor"
+                stroke-width="1.7"
+              >
+                <path d="M2 7h20M2 17h20" />
+              </svg>
+            </summary>
+            <div>
+              <a href={base + "/docs/"}>{tr ? "Belgeler" : "Documentation"}</a>
+              <a href={base + "/docs/cli/"}>CLI</a>
+              <a href={base + "/docs/live/"}>
+                {tr ? "Canlı uygulamalar" : "Live applications"}
+              </a>
+              <a href={base + "/docs/benchmarks/"}>
+                {tr ? "Ölçümler" : "Benchmarks"}
+              </a>
+              <a href={repo}>GitHub ↗</a>
+            </div>
+          </details>
         </div>
       </header>
       <dialog aria-label={tr ? "Belgelerde ara" : "Search docs"}>
@@ -131,10 +168,43 @@ export default function Layout({
         ))}
         <p hidden>{tr ? "Sonuç bulunamadı" : "No matching pages"}</p>
       </dialog>
+      <div class="margins" aria-hidden="true">
+        {["shell", "pointer", "branch", "bolt", "code", "box"].map((shape) => (
+          <canvas width="120" height="120" data-sprite={shape} />
+        ))}
+      </div>
       {children}
       <footer>
+        <div class="wrap bottomLinks">
+          <div>
+            <a class="brand" href={base + "/"}>
+              <img src="/mark.svg" alt="" />
+              Ruxt
+            </a>
+            <p>
+              {tr
+                ? "Rust, TypeScript ve JavaScript için web çatısı."
+                : "A web framework for Rust, TypeScript and JavaScript."}
+            </p>
+          </div>
+          <div>
+            <b>{tr ? "Başlangıç" : "Get started"}</b>
+            <a href={base + "/docs/"}>{tr ? "Kurulum" : "Quickstart"}</a>
+            <a href={base + "/docs/cli/"}>CLI</a>
+            <a href={base + "/docs/deploy/"}>
+              {tr ? "Yayınlama" : "Deployment"}
+            </a>
+          </div>
+          <div>
+            <b>{tr ? "Kaynaklar" : "Resources"}</b>
+            <a href={repo}>GitHub ↗</a>
+            <a href={repo + "/releases"}>{tr ? "Sürümler" : "Releases"} ↗</a>
+            <a href={base + "/docs/security/"}>
+              {tr ? "Güvenlik" : "Security"}
+            </a>
+          </div>
+        </div>
         <div class="wrap bar">
-          {brand}
           <small>v{version} · Apache-2.0</small>
           <a href={base + "/support/"}>{tr ? "Destek" : "Support"}</a>
           <a href={base + "/privacy/"}>{tr ? "Gizlilik" : "Privacy"}</a>

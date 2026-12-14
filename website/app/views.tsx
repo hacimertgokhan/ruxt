@@ -60,43 +60,119 @@ function Installer({ tr }: { tr: boolean }) {
 export function Home({ tr }: { tr: boolean }) {
   const docs = tr ? "/tr/docs/" : "/docs/";
   return (
-    <main>
+    <main class="home">
       <section class="hero">
         <div class="wrap">
-          <a class="tag" href={repo + "/releases/tag/v" + version}>
-            <b>v{version}</b>
-            {tr ? "Canlı uygulamalar" : "Introducing Ruxt Live"} <span>→</span>
-          </a>
-          <h1>{tr ? "Rust ile web geliştir." : "Build the web with Rust."}</h1>
+          <h1>
+            {tr
+              ? "Web uygulamaları için Rust çatısı."
+              : "The Rust framework for web apps."}
+          </h1>
           <p>
             {tr
-              ? "Sayfaları TypeScript ile oluştur, API’leri Rust ile yaz ve canlı veriyi tarayıcıya aktar. Hepsi aynı projede."
-              : "Render pages in TypeScript, write APIs in Rust and stream updates to the browser. All in one project."}
+              ? "Rust, TypeScript veya JavaScript ile sayfalar, API’ler ve canlı paneller geliştir. Tek projeden yayınla."
+              : "Build pages, APIs and live dashboards in Rust, TypeScript or JavaScript. Ship them from one project."}
           </p>
           <div class="buttons">
-            <a class="primary" href={docs}>
-              {tr ? "Belgeleri aç" : "Read the docs"} <span>→</span>
+            <a class="primary" href="#install">
+              {tr ? "Ruxt’ı kur" : "Install Ruxt"}
             </a>
-            <a href="#install">{tr ? "Ruxt’ı kur" : "Install Ruxt"} ↓</a>
+            <a href={docs}>{tr ? "Belgeleri oku" : "Read the docs"}</a>
           </div>
         </div>
-        <canvas id="terrain" aria-hidden="true" />
+        <canvas id="matrix" aria-hidden="true" />
       </section>
-      <nav class="rail wrap">
-        {[
-          ["TypeScript", "routing"],
-          ["JavaScript", "api"],
-          ["Rust", "packages"],
-          ["SSR", "rendering"],
-          ["CSR", "live"],
-          ["SSE", "live"],
-          ["CLI", ""],
-        ].map(([name, key]) => (
-          <a href={docs + (key ? key + "/" : "")}>{name}</a>
-        ))}
-      </nav>
+      <div class="ticker">
+        <div class="track">
+          {[0, 1, 2, 3].map((i) => (
+            <div aria-hidden={i > 0 ? "true" : undefined}>
+              {[
+                "Rust",
+                "TypeScript",
+                "JavaScript",
+                "TSX",
+                "Axum",
+                "QuickJS",
+                "Cargo",
+                "npm",
+                "bun",
+                "pnpm",
+              ].map((item) => (
+                <span>
+                  {item}
+                  <img src="/mark.svg" alt="" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <section class="wrap showcase">
+        <h2>{tr ? "Bir proje, üç dil." : "One project. Three languages."}</h2>
+        <p>
+          {tr
+            ? "Sayfadan sunucuya, her parça için uygun dili seç."
+            : "Choose the right language for each part of your app."}
+        </p>
+        <article class="poster rose">
+          <div class="pitch">
+            <span>TypeScript · JavaScript</span>
+            <h3>{tr ? "Dosyadan rotaya." : "From file to route."}</h3>
+            <p>
+              {tr
+                ? "Dosya adın adresi belirler. Bir sayfa için TSX, bir JSON yanıtı için JavaScript yaz."
+                : "Your folders define the URL. Write a page in TSX or return JSON from a JavaScript handler."}
+            </p>
+            <a href={docs + "routing/"}>
+              {tr ? "Rotaları öğren" : "Explore routing"} ↗
+            </a>
+          </div>
+          <div class="swivel">
+            <div class="caps" aria-hidden="true">
+              <i>&lt;/&gt;</i>
+              <i>{"{ }"}</i>
+              <i>↵</i>
+            </div>
+            <div class="editor">
+              {examples.map(([lang, file, code], i) => (
+                <div class="tab">
+                  <input
+                    id={"tab" + i}
+                    type="radio"
+                    name="lang"
+                    checked={i === 0}
+                  />
+                  <label htmlFor={"tab" + i}>{lang}</label>
+                  <div class="panel">
+                    <div>{file}</div>
+                    <Code code={code} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </article>
+        <article class="poster aqua">
+          <div class="orb" aria-hidden="true">
+            {Array.from({ length: 24 }, (_, i) => (
+              <i data-ring={i} />
+            ))}
+          </div>
+          <div class="pitch">
+            <span>Rust · SSE</span>
+            <h3>{tr ? "Ruxt Live ile tanış." : "Meet Ruxt Live."}</h3>
+            <p>
+              {tr
+                ? "İlk sayfayı Rust sunucusundan gönder. Tarayıcıya yeni veriler geldikçe ekranı güncelle."
+                : "Serve the first page from Rust. Let the browser update it as new events arrive."}
+            </p>
+            <a href={docs + "live/"}>
+              {tr ? "Canlı panel oluştur" : "Build a live dashboard"} ↗
+            </a>
+          </div>
+        </article>
+      </section>
       <section class="launchpad wrap" id="install">
-        <small>{tr ? "HIZLI BAŞLANGIÇ" : "QUICKSTART"}</small>
         <h2>{tr ? "İlk projen, iki adımda." : "Two steps to localhost."}</h2>
         <div class="duo">
           <div>
@@ -146,94 +222,31 @@ export function Home({ tr }: { tr: boolean }) {
           </div>
         </div>
       </section>
-      <section class="band">
-        <div class="wrap demo">
-          <div>
-            <small>01 / {tr ? "GELİŞTİRME" : "DEVELOPMENT"}</small>
-            <h2>{tr ? "Bir dosya, bir rota." : "One file, one route."}</h2>
-            <p>
-              {tr
-                ? "Bir sayfa için TSX, JSON yanıtı için JavaScript seç. Yerel bileşenleri Rust ile oluştur."
-                : "Use TSX for a dynamic page, JavaScript for a JSON endpoint, or compose a document with native Rust components."}
-            </p>
-            <a class="link" href={docs + "packages/"}>
-              {tr ? "Paketleri keşfet" : "Work with packages"} →
-            </a>
-          </div>
-          <div class="editor">
-            {examples.map(([lang, file, code], i) => (
-              <div class="tab">
-                <input
-                  id={"tab" + i}
-                  type="radio"
-                  name="lang"
-                  checked={i === 0}
-                />
-                <label htmlFor={"tab" + i}>{lang}</label>
-                <div class="panel">
-                  <div>{file}</div>
-                  <Code code={code} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
       <section class="wrap demo">
         <div>
-          <small>02 / {tr ? "ÖLÇÜMLER" : "PERFORMANCE"}</small>
-          <h2>{tr ? "Çalışma süreleri" : "Inside the runtime"}</h2>
+          <h2>{tr ? "Çalışma süreleri" : "Under the hood."}</h2>
           <p>
             {tr
               ? "Tek JSON rotasındaki gecikmeyi karşılaştır. Raporda sunucu tarafı oluşturma, API, statik dosyalar ve canlı akışlar için 144 ölçüm turu var."
               : "Compare a single JSON request here. Explore 144 load trials covering rendering, APIs, static files and live streams in the full report."}
           </p>
           <a class="link" href={docs + "benchmarks/#measurements"}>
-            {tr ? "Yöntemi incele" : "See methodology"} →
+            {tr ? "Yöntemi incele" : "Explore all benchmarks"} →
           </a>
         </div>
         <Comparison tr={tr} />
       </section>
-      <section class="band launch">
-        <div class="wrap">
-          <small>03 / {tr ? "YAYINLAMA" : "DEPLOYMENT"}</small>
-          <h2>{tr ? "Yerelden yayına." : "From local to live."}</h2>
-          <div class="steps">
-            {[
-              [
-                "01",
-                tr ? "Derle" : "Build",
-                "ruxt build journal",
-                tr
-                  ? "Herkese açık rotaları ve boyutları doğrula."
-                  : "Check your public pages and asset sizes.",
-              ],
-              [
-                "02",
-                tr ? "Önizle" : "Preview",
-                "ruxt preview journal",
-                tr
-                  ? "Yayınlanacak çıktıyı yerelde test et."
-                  : "Test the exact export on localhost:4173.",
-              ],
-              [
-                "03",
-                tr ? "Yayınla" : "Publish",
-                "journal/dist/",
-                tr
-                  ? "Çıktıyı yükle ve HTTPS üzerinden doğrula."
-                  : "Upload the artifact and verify it over HTTPS.",
-              ],
-            ].map(([n, title, cmd, text]) => (
-              <a href={docs + "deploy/"}>
-                <small>{n} ↗</small>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                <code>{cmd}</code>
-              </a>
-            ))}
-          </div>
-        </div>
+      <section class="wrap closeup">
+        <h2>{tr ? "Yayına hazır mısın?" : "Ready to ship?"}</h2>
+        <p>
+          {tr
+            ? "Statik çıktıyı önizle veya dinamik rotaları Rust ile sun."
+            : "Preview a static export or serve dynamic routes with Rust."}
+        </p>
+        <a href={docs + "deploy/"}>
+          {tr ? "Yayın rehberi" : "Deployment guide"} ↗
+        </a>
+        <a href={repo + "/releases/tag/v" + version}>v{version} ↗</a>
       </section>
     </main>
   );
