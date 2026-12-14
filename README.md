@@ -21,7 +21,7 @@ Build websites in **Rust, TypeScript or JavaScript**. Ruxt uses Axum for HTTP, O
 Use stable Rust, Cargo and a C compiler. The first build compiles QuickJS. For this repository, install the package named `ruxt-web` directly from GitHub.
 
 ```sh
-cargo install --git https://github.com/hacimertgokhan/ruxt --tag v0.3.0 --locked ruxt-web
+cargo install --git https://github.com/hacimertgokhan/ruxt --tag v0.4.0 --locked ruxt-web
 ruxt new journal --ts
 ruxt dev journal
 ```
@@ -66,6 +66,7 @@ let view = page("Journal", article().child(h1().text("First post")));
 | `ruxt bundle journal` | Bundle [approved JavaScript dependencies](docs/packages.md) |
 | `ruxt serve journal` | Serve a snapshot with SSR and JSON endpoints |
 | `ruxt build journal` | Export selected public pages to `journal/dist/` |
+| `ruxt preview journal` | Inspect the last static build at http://127.0.0.1:4173 before publication |
 
 ## Explore the repository
 
@@ -82,7 +83,7 @@ To use Ruxt in an existing Rust application, add the following dependency.
 
 ```toml
 [dependencies]
-ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.3.0" }
+ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.4.0" }
 ```
 
 The CLI servers listen on loopback. Review the [request policy](docs/security.md) before deployment. The embedded engine runs trusted project code. It supports server JSX and compatible JavaScript libraries. React hydration, Node built-ins and native npm extensions are outside this preview.

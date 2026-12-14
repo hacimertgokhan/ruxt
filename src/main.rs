@@ -114,7 +114,7 @@ async fn main() -> Result<()> {
     }
     if matches!(command.as_str(), "--help" | "-h" | "") {
         println!(
-            "ruxt new <directory> [--ts|--js|--rust]\nruxt dev|serve|build|bundle|routes [project]\n  bundle  Prepare declared JS dependencies\n  routes  List registered paths\n  dev     Preview with live reload\n  serve   Serve static, SSR and API routes\n  build   Export static pages to dist"
+            "ruxt new <directory> [--ts|--js|--rust]\nruxt dev|serve|build|preview|bundle|routes [project]\n  bundle  Prepare declared JS dependencies\n  routes  List registered paths\n  dev     Preview with live reload\n  serve   Serve static, SSR and API routes\n  build   Export static pages to dist\n  preview Serve the last static build on loopback"
         );
         return Ok(());
     }
@@ -141,13 +141,54 @@ async fn main() -> Result<()> {
             }
         }
         "build" => {
-            if root.join("server").exists() || root.join("app").exists() {
-                eprintln!(
-                    "Static export excludes request-time routes. Use ruxt serve for SSR and APIs."
-                );
-            }
-            Runtime::load(&root)?.export(&root)?;
-            println!("Built {}", root.join("dist").display());
+            let start = std::time::Instant::now();
+            println!("Ruxt {}   /   Production build", env!("CARGO_PKG_VERSION"));
+            let runtime = Runtime::load(&root)?;
+            println!("  1/3   Loaded application and request policy");
+            let site = runtime.compile_static()?;
+            let (pages, assets, bytes) = site.totals();
+            println!("  2/3   Rendered {pages} pages and {assets} assets");
+            site.write(&root)?;
+            println!(
+                "  3/3   Wrote {}   ({:.1} KiB)",
+                root.join("dist").display(),
+                bytes as f64 / 1024.0
+            );
+            println!(
+                "Ready in {:.1} ms   ·   Static files only",
+                start.elapsed().as_secs_f64() * 1000.0
+            );
+            println!(
+                "Preview   ruxt preview {}\nSSR/API   ruxt serve {}",
+                root.display(),
+                root.display()
+            );
+        }
+        "preview" => {
+            let site = std::sync::Arc::new(ruxt::Site::snapshot(&root)?);
+            let preview =
+                Router::new().fallback(axum::routing::get(move |headers: HeaderMap, uri: Uri| {
+                    let site = site.clone();
+                    async move {
+                        if !matches!(
+                            headers.get(header::HOST).and_then(|h| h.to_str().ok()),
+                            Some("127.0.0.1:4173" | "localhost:4173")
+                        ) {
+                            return StatusCode::FORBIDDEN.into_response();
+                        }
+                        match site.lookup(uri.path()) {
+                            Some((key, bytes)) => reply(
+                                mime_guess::from_path(key).first_or_octet_stream().as_ref(),
+                                bytes.to_vec(),
+                            ),
+                            None => StatusCode::NOT_FOUND.into_response(),
+                        }
+                    }
+                }));
+            let app = ruxt::Firewall::load(&root)?.wrap(preview);
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:4173").await?;
+            println!("Ruxt   /   Static preview   http://127.0.0.1:4173");
+            axum::serve(listener, app).await?;
         }
         "serve" => {
             let app = Runtime::load(root)?.router();

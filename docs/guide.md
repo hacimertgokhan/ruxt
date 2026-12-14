@@ -39,3 +39,11 @@ Use `ruxt new blog --rust` for a standalone Cargo project. Add Rust packages thr
 - `ruxt serve starter` snapshots modules at startup. Restart after code changes. Both commands use 127.0.0.1:3000.
 - `ruxt build starter` exports only explicitly selected static app pages and public assets. Add literal URLs to `staticRoutes` in `ruxt.config.json`. Protected routes and routes with hooks cannot be exported. A homepage is required. Publish only dist. Static hosts cannot execute functions.
 - Existing [template projects](legacy.md) can continue to use the compatibility compiler. Its static pages are exported automatically.
+
+## Production checklist
+
+1. Review the public route set with `ruxt routes journal`. Verify your lockfiles and run tests.
+2. Run `ruxt build journal`. The compiler renders in memory before staging files. A successful replacement retains the previous dist directory in a separate backup.
+3. Use `ruxt preview journal` to serve the exported files on 127.0.0.1:4173. Check links, assets, language variants and unknown URLs. Restart preview after rebuilding. It reads only the static snapshot and does not execute route modules.
+4. Upload only journal/dist to a new release on your host. Verify the HTTPS response against your build before retiring the previous deployment. Switch back to the previous release if checks fail.
+5. For SSR and API routes run `ruxt serve journal` behind a TLS reverse proxy. Verify the replacement process on a separate instance before shifting traffic. Retain the previous process until verification passes.

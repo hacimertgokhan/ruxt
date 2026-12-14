@@ -28,6 +28,27 @@ fn render(layout: &str, page: &str) -> Result<Vec<u8>> {
 }
 
 impl Site {
+    /// Snapshot previously exported public files. Never execute application modules.
+    pub fn snapshot(root: &Path) -> Result<Self> {
+        let mut site = Self::default();
+        site.collect(&root.join("dist"), "", None)?;
+        ensure!(
+            site.files.contains_key("index.html"),
+            "missing dist/index.html, run ruxt build first"
+        );
+        Ok(site)
+    }
+
+    /// Number of HTML documents, other assets and total uncompressed bytes.
+    pub fn totals(&self) -> (usize, usize, usize) {
+        let pages = self.files.keys().filter(|k| k.ends_with(".html")).count();
+        (
+            pages,
+            self.files.len() - pages,
+            self.files.values().map(Vec::len).sum(),
+        )
+    }
+
     pub fn load(root: &Path) -> Result<Self> {
         let site = Self::from_root(root)?;
         ensure!(

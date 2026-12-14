@@ -40,11 +40,9 @@ for route in routes:
     head = (f'<link rel="canonical" href="{canonical}">'
             f'<link rel="alternate" hreflang="en" href="{origin}{path}">'
             f'<link rel="alternate" hreflang="tr" href="{origin}/tr{path}">'
-            '<link rel="icon" href="/mark.svg">')
+            '<link rel="icon" href="/mark.svg"><script defer src="/site.js"></script>')
     body = body.replace("</head>", head + "</head>")
     page.write_text(body)
-    if route in ("/docs", "/support", "/privacy", "/en/docs", "/en/support", "/en/privacy"):
-        page.parent.with_suffix(".html").write_text(body)
 (out / "sitemap.xml").write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(urls) + "</urlset>")
 (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {origin}/sitemap.xml\n")
 print(f"Checked {len(routes)} routes for Ruxt {version}")

@@ -1,6 +1,6 @@
 [package]
 name = "ruxt-web"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 description = "File-based static sites and server-rendered pages in Rust"
 repository = "https://github.com/hacimertgokhan/ruxt"

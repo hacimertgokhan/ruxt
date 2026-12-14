@@ -1,5 +1,5 @@
 export const repo = "https://github.com/hacimertgokhan/ruxt";
-export const version = "0.3.0";
+export const version = "0.4.0";
 export const install = `cargo install --git ${repo} --tag v${version} --locked ruxt-web`;
 export const examples = [
   [
@@ -36,9 +36,9 @@ fn main() {
   ],
 ];
 export const metrics = [
-  ["Static page", "144 ns", "168 ns"],
-  ["TSX page + JSX layout", "343.50 µs", "385.71 µs"],
-  ["TypeScript API + JS middleware", "260.51 µs", "273.20 µs"],
+  ["Static page", "131 ns", "149 ns"],
+  ["TSX page + JSX layout", "493.50 µs", "799.12 µs"],
+  ["TypeScript API + JS middleware", "302.49 µs", "356.46 µs"],
 ];
 export function chapters(tr: boolean) {
   const t = (en: string, turkish: string) => (tr ? turkish : en);
@@ -226,6 +226,22 @@ ruxt bundle .
         ),
         "ruxt build journal",
       ],
+      [
+        t("Preview the artifact", "Çıktıyı önizle"),
+        t(
+          "Open http://127.0.0.1:4173 to test dist without executing app modules. Check every language and an unknown path. Restart preview after rebuilding.",
+          "Uygulama modülleri çalışmadan dist çıktısını http://127.0.0.1:4173 adresinde dene. Dilleri ve geçersiz bir yolu kontrol et. Yeni derlemeden sonra önizlemeyi yeniden başlat.",
+        ),
+        "ruxt preview journal",
+      ],
+      [
+        t("Publish and roll back", "Yayınla ve geri al"),
+        t(
+          "Upload only journal/dist as a new release on your static host. Keep the previous release. Compare the public response to the preview. If checks fail, reactivate the previous release in your host’s deployment history.",
+          "Statik sunucuda yalnızca journal/dist dizinini yeni sürüm olarak yükle. Önceki sürümü sakla. Canlı yanıtı önizlemeyle karşılaştır. Hata varsa yayın geçmişinden önceki sürümü etkinleştir.",
+        ),
+        "curl -fsS https://example.com/ | diff journal/dist/index.html -",
+      ],
     ],
     [
       "benchmarks",
@@ -237,8 +253,8 @@ ruxt bundle .
       [
         t("Reproduce the run", "Ölçümü tekrarla"),
         t(
-          "From the v0.3.0 repository root on stable Rust, run the optimized benchmark. Reference machine: Apple M4, macOS 26.5, rustc 1.98.0.",
-          "v0.3.0 deposunun kökünde kararlı Rust ile ölç. Referans makine Apple M4, macOS 26.5, rustc 1.98.0.",
+          "From the v0.4.0 repository root on stable Rust, run the optimized benchmark. Reference machine: Apple M4, macOS 26.5, rustc 1.98.0.",
+          "v0.4.0 deposunun kökünde kararlı Rust ile ölç. Referans makine Apple M4, macOS 26.5, rustc 1.98.0.",
         ),
         "cargo bench --locked --bench runtime",
       ],

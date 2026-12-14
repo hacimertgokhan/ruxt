@@ -1,4 +1,11 @@
-import { chapters, examples, metrics, repo, version } from "./content.ts";
+import {
+  chapters,
+  install,
+  examples,
+  metrics,
+  repo,
+  version,
+} from "./content.ts";
 function Code({ code }: { code: string }) {
   return (
     <pre>
@@ -22,39 +29,43 @@ export function Home({ tr }: { tr: boolean }) {
   const docs = tr ? "/tr/docs/" : "/docs/";
   return (
     <main>
-      <div class="hero wrap">
-        <div>
+      <section class="hero">
+        <div class="wrap">
           <a class="tag" href={repo + "/releases/tag/v" + version}>
             <b>v{version}</b>
-            {tr ? "Sürüm notları" : "Release notes"} ↗
+            {tr ? "Statik önizleme" : "Static preview is here"} <span>→</span>
           </a>
           <h1>
-            {tr ? "Web’i kur." : "Build for the web."}
+            {tr ? "Rust ile modern" : "The Rust framework"}
             <br />
-            {tr ? "Rust ile çalıştır." : "Run on Rust."}
+            {tr ? "web uygulamaları." : "for the web."}
           </h1>
           <p>
             {tr
-              ? "Rust, TypeScript veya JavaScript ile sayfalar ve API’ler geliştir. Dosya tabanlı rotalar ve sunucu tarafında oluşturma hazır."
-              : "Write pages and APIs in Rust, TypeScript or JavaScript. Get file-based routing and server rendering in one Rust binary."}
+              ? "TypeScript, JavaScript veya Rust ile sayfalar ve API’ler yaz. Tek bir Rust süreciyle sun ya da statik olarak yayınla."
+              : "Write pages and APIs in TypeScript, JavaScript or Rust. Serve them from one Rust process or export a static site."}
           </p>
           <div class="buttons">
             <a class="primary" href={docs}>
               {tr ? "Başla" : "Get started"} <span>→</span>
             </a>
-            <a href={docs + "routing/"}>
-              {tr ? "Rotaları incele" : "Explore routing"}
-            </a>
+            <button hidden data-command={install}>
+              <span aria-hidden="true">$</span> cargo install{" "}
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+              >
+                <rect x="5" y="5" width="9" height="9" rx="2" />
+                <path d="M3 11H2V2H11V3" />
+              </svg>
+            </button>
           </div>
         </div>
-        <div class="art" aria-hidden="true">
-          <div class="plane" />
-          <div class="plane" />
-          <div class="plane">
-            <img src="/mark.svg" alt="" />
-          </div>
-        </div>
-      </div>
+        <canvas id="terrain" aria-hidden="true" />
+      </section>
       <section class="band">
         <div class="wrap demo">
           <div>
@@ -102,6 +113,47 @@ export function Home({ tr }: { tr: boolean }) {
           </a>
         </div>
         <Results tr={tr} />
+      </section>
+      <section class="band launch">
+        <div class="wrap">
+          <small>03 / {tr ? "YAYINLAMA" : "DEPLOYMENT"}</small>
+          <h2>{tr ? "Yerelden yayına." : "From local to live."}</h2>
+          <div class="steps">
+            {[
+              [
+                "01",
+                tr ? "Derle" : "Build",
+                "ruxt build journal",
+                tr
+                  ? "Herkese açık rotaları ve boyutları doğrula."
+                  : "Check your public pages and asset sizes.",
+              ],
+              [
+                "02",
+                tr ? "Önizle" : "Preview",
+                "ruxt preview journal",
+                tr
+                  ? "Yayınlanacak çıktıyı yerelde test et."
+                  : "Test the exact export on localhost:4173.",
+              ],
+              [
+                "03",
+                tr ? "Yayınla" : "Publish",
+                "journal/dist/",
+                tr
+                  ? "Çıktıyı yükle ve HTTPS üzerinden doğrula."
+                  : "Upload the artifact and verify it over HTTPS.",
+              ],
+            ].map(([n, title, cmd, text]) => (
+              <a href={docs + "deploy/"}>
+                <small>{n} ↗</small>
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <code>{cmd}</code>
+              </a>
+            ))}
+          </div>
+        </div>
       </section>
     </main>
   );
@@ -166,6 +218,30 @@ export function Docs({ id, tr }: { id: string; tr: boolean }) {
             {code && <Code code={code} />}
           </section>
         ))}
+        {id === "deploy" && (
+          <fieldset>
+            <legend>{tr ? "Yayın kontrolü" : "Release checklist"}</legend>
+            {(tr
+              ? [
+                  "Rotalar ve dosyalar kontrol edildi",
+                  "Bağlantılar önizlemede çalışıyor",
+                  "Önceki sürüm geri yüklenebilir",
+                  "Canlı HTTPS ve 404 doğrulandı",
+                ]
+              : [
+                  "Review public routes and assets",
+                  "Test links in the static preview",
+                  "Keep a restorable previous release",
+                  "Verify HTTPS and 404s in production",
+                ]
+            ).map((text) => (
+              <label>
+                <input type="checkbox" />
+                {text}
+              </label>
+            ))}
+          </fieldset>
+        )}
         {id === "benchmarks" && <Results tr={tr} />}
         <div class="pager">
           {i > 0 && <a href={url(list[i - 1][0])}>← {list[i - 1][1]}</a>}

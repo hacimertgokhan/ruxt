@@ -229,7 +229,12 @@ impl Runtime {
         self.scripts.modules.hash(&mut hash);
         format!("{:016x}", hash.finish())
     }
-    pub fn export(mut self, root: &Path) -> Result<()> {
+    pub fn export(self, root: &Path) -> Result<()> {
+        self.compile_static()?.write(root)
+    }
+
+    /// Validate policy and render the full static artifact in memory before writing.
+    pub fn compile_static(mut self) -> Result<crate::Site> {
         for path in self.site.routes.keys() {
             ensure!(
                 !self.firewall.hidden(path),
@@ -262,7 +267,7 @@ impl Runtime {
             self.site.files.contains_key("index.html"),
             "No static homepage. Use ruxt serve for guarded or dynamic pages."
         );
-        self.site.write(root)
+        Ok(self.site)
     }
     pub fn resolve(&self, uri: &Uri) -> Result<Option<(String, Vec<u8>)>> {
         let (status, name, data) = self.dispatch(uri, "GET", &[])?;
