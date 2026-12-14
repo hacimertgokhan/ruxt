@@ -1,0 +1,8 @@
+/target/
+**/dist/
+**/.ruxt-*/
+
+.env*
+*.pem
+*.key
+.DS_Store

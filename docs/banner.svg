@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-labelledby="title">
+  <title id="title">Ruxt — A web framework for Rust</title>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#c1c6d3"/></pattern>
+    <linearGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="#eff3ff"/></linearGradient>
+    <linearGradient id="blue"><stop stop-color="#99abf8"/><stop offset=".45" stop-color="#2448e6"/><stop offset="1" stop-color="#4d6ff8"/></linearGradient>
+    <clipPath id="edge"><rect width="1280" height="360" rx="26"/></clipPath>
+    <path id="ribbon" d="M460 390 C635 380 670 24 832 80 S1090 412 1360 36"/>
+  </defs>
+  <g clip-path="url(#edge)">
+    <rect width="1280" height="360" fill="url(#fade)"/>
+    <rect x="512" width="768" height="360" fill="url(#grid)"/>
+    <g fill="none" stroke="url(#blue)" stroke-width="1.6">
+      <use href="#ribbon" transform="rotate(-15.81 930 196) translate(0 -45)"/>
+      <use href="#ribbon" transform="rotate(-15.30 930 196) translate(0 -43)"/>
+      <use href="#ribbon" transform="rotate(-14.79 930 196) translate(0 -41)"/>
+      <use href="#ribbon" transform="rotate(-14.28 930 196) translate(0 -39)"/>
+      <use href="#ribbon" transform="rotate(-13.77 930 196) translate(0 -37)"/>
+      <use href="#ribbon" transform="rotate(-13.26 930 196) translate(0 -35)"/>
+      <use href="#ribbon" transform="rotate(-12.75 930 196) translate(0 -33)"/>
+      <use href="#ribbon" transform="rotate(-12.24 930 196) translate(0 -31)"/>
+      <use href="#ribbon" transform="rotate(-11.73 930 196) translate(0 -29)"/>
+      <use href="#ribbon" transform="rotate(-11.22 930 196) translate(0 -27)"/>
+      <use href="#ribbon" transform="rotate(-10.71 930 196) translate(0 -25)"/>
+      <use href="#ribbon" transform="rotate(-10.20 930 196) translate(0 -23)"/>
+      <use href="#ribbon" transform="rotate(-9.69 930 196) translate(0 -21)"/>
+      <use href="#ribbon" transform="rotate(-9.18 930 196) translate(0 -19)"/>
+      <use href="#ribbon" transform="rotate(-8.67 930 196) translate(0 -17)"/>
+      <use href="#ribbon" transform="rotate(-8.16 930 196) translate(0 -15)"/>
+      <use href="#ribbon" transform="rotate(-7.65 930 196) translate(0 -13)"/>
+      <use href="#ribbon" transform="rotate(-7.14 930 196) translate(0 -11)"/>
+      <use href="#ribbon" transform="rotate(-6.63 930 196) translate(0 -9)"/>
+      <use href="#ribbon" transform="rotate(-6.12 930 196) translate(0 -7)"/>
+      <use href="#ribbon" transform="rotate(-5.61 930 196) translate(0 -5)"/>
+      <use href="#ribbon" transform="rotate(-5.10 930 196) translate(0 -3)"/>
+      <use href="#ribbon" transform="rotate(-4.59 930 196) translate(0 -1)"/>
+      <use href="#ribbon" transform="rotate(-4.08 930 196) translate(0 1)"/>
+      <use href="#ribbon" transform="rotate(-3.57 930 196) translate(0 3)"/>
+      <use href="#ribbon" transform="rotate(-3.06 930 196) translate(0 5)"/>
+      <use href="#ribbon" transform="rotate(-2.55 930 196) translate(0 7)"/>
+      <use href="#ribbon" transform="rotate(-2.04 930 196) translate(0 9)"/>
+      <use href="#ribbon" transform="rotate(-1.53 930 196) translate(0 11)"/>
+      <use href="#ribbon" transform="rotate(-1.02 930 196) translate(0 13)"/>
+      <use href="#ribbon" transform="rotate(-0.51 930 196) translate(0 15)"/>
+      <use href="#ribbon" transform="rotate(0.00 930 196) translate(0 17)"/>
+      <use href="#ribbon" transform="rotate(0.51 930 196) translate(0 19)"/>
+      <use href="#ribbon" transform="rotate(1.02 930 196) translate(0 21)"/>
+      <use href="#ribbon" transform="rotate(1.53 930 196) translate(0 23)"/>
+      <use href="#ribbon" transform="rotate(2.04 930 196) translate(0 25)"/>
+      <use href="#ribbon" transform="rotate(2.55 930 196) translate(0 27)"/>
+      <use href="#ribbon" transform="rotate(3.06 930 196) translate(0 29)"/>
+      <use href="#ribbon" transform="rotate(3.57 930 196) translate(0 31)"/>
+      <use href="#ribbon" transform="rotate(4.08 930 196) translate(0 33)"/>
+      <use href="#ribbon" transform="rotate(4.59 930 196) translate(0 35)"/>
+      <use href="#ribbon" transform="rotate(5.10 930 196) translate(0 37)"/>
+      <use href="#ribbon" transform="rotate(5.61 930 196) translate(0 39)"/>
+      <use href="#ribbon" transform="rotate(6.12 930 196) translate(0 41)"/>
+      <use href="#ribbon" transform="rotate(6.63 930 196) translate(0 43)"/>
+      <use href="#ribbon" transform="rotate(7.14 930 196) translate(0 45)"/>
+      <use href="#ribbon" transform="rotate(7.65 930 196) translate(0 47)"/>
+      <use href="#ribbon" transform="rotate(8.16 930 196) translate(0 49)"/>
+      <use href="#ribbon" transform="rotate(8.67 930 196) translate(0 51)"/>
+      <use href="#ribbon" transform="rotate(9.18 930 196) translate(0 53)"/>
+      <use href="#ribbon" transform="rotate(9.69 930 196) translate(0 55)"/>
+      <use href="#ribbon" transform="rotate(10.20 930 196) translate(0 57)"/>
+      <use href="#ribbon" transform="rotate(10.71 930 196) translate(0 59)"/>
+      <use href="#ribbon" transform="rotate(11.22 930 196) translate(0 61)"/>
+      <use href="#ribbon" transform="rotate(11.73 930 196) translate(0 63)"/>
+      <use href="#ribbon" transform="rotate(12.24 930 196) translate(0 65)"/>
+      <use href="#ribbon" transform="rotate(12.75 930 196) translate(0 67)"/>
+      <use href="#ribbon" transform="rotate(13.26 930 196) translate(0 69)"/>
+      <use href="#ribbon" transform="rotate(13.77 930 196) translate(0 71)"/>
+      <use href="#ribbon" transform="rotate(14.28 930 196) translate(0 73)"/>
+      <use href="#ribbon" transform="rotate(14.79 930 196) translate(0 75)"/>
+      <use href="#ribbon" transform="rotate(15.30 930 196) translate(0 77)"/>
+    </g>
+    <g transform="translate(80 105) scale(3.5)" fill="#10121b"><path d="M1 28 15 3h9L10 28zm13 0 8-14 9 14h-8l-1-3-2 3z"/></g>
+    <g font-family="Arial,Helvetica,sans-serif" fill="#10121b">
+      <text x="208" y="202" font-size="122" font-weight="700" letter-spacing="-8">Ruxt</text>
+      <text x="87" y="263" font-size="31" letter-spacing="-.9" fill="#434d63">A web framework for Rust</text>
+    </g>
+  </g>
+</svg>

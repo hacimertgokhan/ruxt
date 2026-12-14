@@ -1,0 +1,25 @@
+name: Ruxt
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "15 6 * * 1"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: cargo +stable fmt --check
+      - run: cargo +stable clippy --locked --all-targets -- -D warnings
+      - run: cargo +stable test --locked
+      - run: cargo +stable package --locked --no-verify
+      - run: cargo +stable bench --locked --bench runtime
+      - run: cargo +stable run --locked -- build example
+      - run: cargo +stable install cargo-audit --version 0.23.0 --locked
+      - run: cargo +stable audit --deny warnings
