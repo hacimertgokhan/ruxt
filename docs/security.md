@@ -19,3 +19,11 @@ Use `Runtime::with_native` for additional routes. For a separate Axum applicatio
 Only run trusted projects and dependency bundles. QuickJS uses a fresh runtime per request, a 32 MiB engine allocation limit and a cooperative interrupt budget of 500 ms. This does not provide process isolation. Host allocations and native work are outside the engine budget. Do not expose the development server or run untrusted projects in this process. Authorize sensitive operations independently in native handlers.
 
 CI checks the Cargo lockfile against RustSec on pushes, pull requests and a weekly schedule. Audit project dependencies and their lockfiles separately. See [OWASP authorization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
+
+## Browser and event boundary
+
+The HTTP firewall supplies a default same-origin Content Security Policy for HTML if the application has not set its own. It blocks inline scripts, inline styles, objects, foreign connections and framing. Move inline assets to public files before upgrading. Static hosts must set their own headers. Only publish trusted assets from the application origin.
+
+The live example broadcasts public process uptime. A hub has one shared audience. Authorize before subscribing and partition by tenant or viewer. Native EventSource cannot attach a custom bearer header. Use an authenticated same-origin session or a streaming fetch client for private feeds. Never put credentials in event URLs.
+
+Each hub retains up to 64 JSON messages at 16 KiB each and permits 128 active subscriptions. Slow consumers disconnect if they lag behind the buffer. Connections receive keepalives every 15 seconds. Reconnecting subscribers receive only future messages. Do not rely on this API for durable delivery. Set proxy connection limits, timeouts and session revocation policy independently.

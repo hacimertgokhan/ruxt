@@ -124,3 +124,47 @@ if (canvas) {
     offset = (e.offsetX / w - 0.5) * 0.24;
   };
 }
+const menu = document.querySelector(".explore");
+document.addEventListener("click", (e) => {
+  if (!menu.contains(e.target)) menu.open = false;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && menu.open) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
+});
+const cli = document.querySelector("#cli");
+if (cli) {
+  const choices = document.querySelectorAll("[data-template]");
+  const copyCli = document.querySelector("#copy-cli");
+  for (const option of choices)
+    option.onclick = () => {
+      const type = option.dataset.template;
+      choices.forEach((item) =>
+        item.setAttribute("aria-pressed", String(item === option)),
+      );
+      cli.textContent = "ruxt new studio --" + type + " --git";
+      document.querySelector("#next-step").textContent = [
+        "live",
+        "rust",
+      ].includes(type)
+        ? "cd studio && cargo run"
+        : "ruxt dev studio";
+      copy(copyCli, cli.textContent);
+    };
+  copy(copyCli, cli.textContent);
+}
+for (const group of document.querySelectorAll(".comparison")) {
+  const buttons = group.querySelectorAll("[data-stat]");
+  for (const button of buttons)
+    button.onclick = () => {
+      buttons.forEach((item) =>
+        item.setAttribute("aria-pressed", String(item === button)),
+      );
+      for (const meter of group.querySelectorAll("progress")) {
+        meter.value = Number(meter.dataset[button.dataset.stat]);
+        meter.nextElementSibling.textContent = meter.value.toFixed(1) + " µs";
+      }
+    };
+}

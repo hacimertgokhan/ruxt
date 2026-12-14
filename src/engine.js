@@ -52,6 +52,8 @@ globalThis.runRoute=async (entry,layouts,guards,api,req)=>{
   for(const layout of layouts.reverse()) content=await layout({...req,children:content});
   const lang=text(entry.lang??"en"), title=text(entry.title??"Ruxt");
   const style=req.stylesheet?'<link rel="stylesheet" href="/style.css">':"";
-  const body='<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+style+'</head><body>'+await render(content)+'</body></html>';
+  if(entry.client===true && !req.clientModule)throw Error("Client pages require public/client.js");
+  const client=entry.client===true?'<script type="module" src="/client.js"></script>':"";
+  const body='<!doctype html><html lang="'+lang+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+style+client+'</head><body>'+await render(content)+'</body></html>';
   return {status:req.status??200,html:true,body};
 };

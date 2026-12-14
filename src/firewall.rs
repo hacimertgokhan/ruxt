@@ -217,6 +217,18 @@ async fn inspect(
     res.headers_mut()
         .entry(header::X_FRAME_OPTIONS)
         .or_insert("DENY".parse().unwrap());
+    res.headers_mut()
+        .entry(header::REFERRER_POLICY)
+        .or_insert("strict-origin-when-cross-origin".parse().unwrap());
+    if res
+        .headers()
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|s| s.split(';').next() == Some("text/html"))
+    {
+        res.headers_mut().entry(header::CONTENT_SECURITY_POLICY).or_insert(
+            "default-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'".parse().unwrap());
+    }
     if res
         .headers()
         .get(header::CONTENT_TYPE)

@@ -1,4 +1,6 @@
 //! Ruxt's static compiler and route table. Only declared files enter the table.
+mod events;
+pub use events::EventHub;
 mod firewall;
 pub mod packages;
 pub use firewall::Firewall;

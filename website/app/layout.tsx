@@ -22,6 +22,60 @@ export default function Layout({
           {brand}
           <nav>
             <a href={base + "/docs/"}>{tr ? "Belgeler" : "Docs"}</a>
+            <details class="explore">
+              <summary>
+                {tr ? "Keşfet" : "Explore"} <span>⌄</span>
+              </summary>
+              <div class="drawer">
+                <div class="wrap">
+                  {[
+                    [
+                      "routing",
+                      tr ? "Dosya rotaları" : "File routing",
+                      "routes",
+                    ],
+                    [
+                      "live",
+                      tr ? "Canlı uygulamalar" : "Live applications",
+                      "pulse",
+                    ],
+                    ["deploy", tr ? "Yayınlama" : "Deployment", "stack"],
+                  ].map(([key, label, shape]) => (
+                    <a href={base + "/docs/" + key + "/"}>
+                      <div class={"artwork " + shape} aria-hidden="true">
+                        <svg
+                          width="180"
+                          height="100"
+                          viewBox="0 0 180 100"
+                          fill="none"
+                          stroke="currentColor"
+                        >
+                          {Array.from({ length: 13 }, (_, i) =>
+                            shape === "routes" ? (
+                              <path
+                                d={`M 0 ${20 + i * 5} H 48 Q 66 ${20 + i * 5} 82 ${46 + i} T 134 ${10 + i * 6} H 180`}
+                              />
+                            ) : shape === "pulse" ? (
+                              <ellipse
+                                cx={54 + i * 6}
+                                cy="50"
+                                rx={14 + i}
+                                ry={18 + 16 * Math.sin(i / 4)}
+                              />
+                            ) : (
+                              <path
+                                d={`M 32 ${30 + i * 3} l58 -22 58 22 -58 22 Z`}
+                              />
+                            ),
+                          )}
+                        </svg>
+                      </div>
+                      {label} ↗
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </details>
             <a href={base + "/docs/benchmarks/"}>
               {tr ? "Ölçümler" : "Benchmarks"}
             </a>

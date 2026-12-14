@@ -1,0 +1,5 @@
+body{margin:0;background:#080911;color:#f7f7ff;font:17px system-ui}
+main{max-width:700px;margin:14vh auto;padding:6vw}
+header,p{color:#a4b3df}h1{font-size:clamp(28px,6vw,64px);letter-spacing:-.055em}
+output{font-size:48px;font-variant-numeric:tabular-nums}small{font-size:20px}
+button{background:#325dff;color:white;padding:12px 18px;border:none;border-radius:6px;font:inherit;cursor:pointer}

@@ -47,3 +47,11 @@ Use `ruxt new blog --rust` for a standalone Cargo project. Add Rust packages thr
 3. Use `ruxt preview journal` to serve the exported files on 127.0.0.1:4173. Check links, assets, language variants and unknown URLs. Restart preview after rebuilding. It reads only the static snapshot and does not execute route modules.
 4. Upload only journal/dist to a new release on your host. Verify the HTTPS response against your build before retiring the previous deployment. Switch back to the previous release if checks fail.
 5. For SSR and API routes run `ruxt serve journal` behind a TLS reverse proxy. Verify the replacement process on a separate instance before shifting traffic. Retain the previous process until verification passes.
+
+## Browser rendering and streams
+
+Export `const client = true` from a page to load the same-origin ES module at public/client.js. The opt-in is per page and works with server rendering and static exports. The browser module owns DOM updates. There is no automatic hydration. A missing module causes rendering to fail.
+
+Run `cargo run --example live` for a working server-rendered dashboard. To create a standalone project use `ruxt new monitor --live --git` then run `cargo run` from monitor. Native Rust routes require the compiled application. The generic JS server and static export do not run native code.
+
+Publish serializable values to a shared `ruxt::EventHub`. A GET handler can return `hub.subscribe()` after authorization. Attach the route with `Runtime::with_native`. The client handles standard EventSource message events. See [stream policy](security.md) for limits.

@@ -2,8 +2,8 @@ use anyhow::{Context, Result, ensure};
 use std::{fs, path::Path};
 pub fn create(root: &Path, language: &str) -> Result<()> {
     ensure!(
-        matches!(language, "--ts" | "--js" | "--rust"),
-        "choose --ts, --js or --rust"
+        matches!(language, "--ts" | "--js" | "--rust" | "--live"),
+        "choose --ts, --js, --rust or --live"
     );
     fs::create_dir(root).context("choose a new directory")?;
     let write = |key: &str, data: &str| -> Result<()> {
@@ -16,22 +16,50 @@ pub fn create(root: &Path, language: &str) -> Result<()> {
         ".gitignore",
         "/target/\n/dist/\n.ruxt-*\n.env*\nnode_modules/\n",
     )?;
-    if language == "--rust" {
+    if matches!(language, "--rust" | "--live") {
         write(
             "Cargo.toml",
-            r#"[package]
+            &r#"[package]
 name = "ruxt-app"
 version = "0.1.0"
 edition = "2024"
 publish = false
 
 [dependencies]
-ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.4.0" }
+ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "vVERSION" }
 axum = "0.8"
 serde_json = "1"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
-"#,
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "time"] }
+"#
+            .replace("vVERSION", concat!("v", env!("CARGO_PKG_VERSION"))),
         )?;
+        if language == "--live" {
+            write(
+                "src/main.rs",
+                &include_str!("../examples/live/main.rs").replace(
+                    r#"env!("CARGO_MANIFEST_DIR").to_owned() + "/examples/live""#,
+                    r#"env!("CARGO_MANIFEST_DIR")"#,
+                ),
+            )?;
+            write(
+                "public/client.js",
+                include_str!("../examples/live/public/client.js"),
+            )?;
+            write(
+                "public/style.css",
+                include_str!("../examples/live/public/style.css"),
+            )?;
+            write(
+                "app/page.tsx",
+                include_str!("../examples/live/app/page.tsx"),
+            )?;
+            write(
+                "ruxt.config.json",
+                include_str!("../examples/live/ruxt.config.json"),
+            )?;
+            println!("Run cd {} && cargo run", root.display());
+            return Ok(());
+        }
         write(
             "src/main.rs",
             &include_str!("../examples/native.rs")

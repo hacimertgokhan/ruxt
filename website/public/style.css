@@ -889,3 +889,255 @@ dialog a span {
     overflow-wrap: anywhere;
   }
 }
+.explore {
+  display: block;
+}
+.explore summary {
+  list-style: none;
+  cursor: pointer;
+}
+.explore summary::-webkit-details-marker {
+  display: none;
+}
+.explore summary span {
+  position: relative;
+  top: -2px;
+  color: #aeb4d6;
+}
+.explore[open] summary {
+  color: #fff;
+}
+.drawer {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  padding: 24px 0;
+  background: #0b0b14;
+  border-block: 1px solid var(--line);
+  box-shadow: 0 22px 54px #0008;
+}
+.drawer .wrap {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.drawer a {
+  font-size: 17px;
+}
+.artwork {
+  background: radial-gradient(ellipse at center, #192d7d, #10132a);
+  color: #97b1ff;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  padding: 14px 0;
+}
+.artwork svg {
+  transition: transform 0.4s ease;
+}
+.drawer a:hover svg {
+  transform: scale(1.14);
+}
+.pulse {
+  background: radial-gradient(ellipse, #412475, #18122a);
+  color: #c2a6ff;
+}
+.stack {
+  background: radial-gradient(ellipse, #11474b, #0c1a26);
+  color: #89deda;
+}
+.hero {
+  padding-top: 60px;
+  padding-bottom: 118px;
+}
+.hero .create {
+  margin: 52px auto 0;
+  max-width: 520px;
+  pointer-events: auto;
+  text-align: left;
+  background: linear-gradient(145deg, #17192afa, #0c0d18fa);
+  border: 1px solid #393d56;
+  box-shadow:
+    0 15px 60px #0009,
+    inset 0 1px #ffffff09;
+  border-radius: 13px;
+  padding: 0 22px;
+}
+.template,
+.command,
+.hint,
+.comparison > div {
+  display: flex;
+  align-items: center;
+}
+.template {
+  border-bottom: 1px solid #2e3145;
+  gap: 25px;
+}
+.template button {
+  color: #aeb2c8;
+  padding: 14px 0;
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+}
+.template button[aria-pressed="true"] {
+  color: white;
+  border-color: #6485ff;
+}
+.command {
+  font: 16px var(--mono);
+  gap: 12px;
+  margin: 22px 0;
+}
+.command span,
+.hint a {
+  color: #96acff;
+}
+.command button {
+  margin-left: auto;
+  font:
+    13px Host,
+    sans-serif;
+  color: #ccd4ff;
+  background: #262b43;
+  border-radius: 5px;
+  padding: 6px 10px;
+}
+.hint {
+  justify-content: space-between;
+  font: 12px var(--mono);
+  color: #acb0c6;
+  margin: 0 0 20px;
+}
+#terrain {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: clamp(280px, 28vw, 400px);
+}
+.comparison {
+  border: 1px solid #272938;
+  padding: 24px;
+  border-radius: 11px;
+  background: #0f101b;
+  font:
+    14px Host,
+    sans-serif;
+}
+.comparison strong {
+  margin-right: auto;
+  font: 13px var(--mono);
+  color: #c1c5db;
+}
+.comparison button {
+  color: var(--muted);
+  background: #191b2a;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.comparison button[aria-pressed="true"] {
+  color: white;
+  background: #2e4074;
+}
+.meter {
+  display: grid !important;
+  grid-template-columns: 128px 1fr 74px;
+  gap: 14px;
+  margin: 22px 0;
+}
+.meter output {
+  text-align: right;
+  font: 13px var(--mono);
+}
+.meter progress {
+  width: 100%;
+  height: 7px;
+  appearance: none;
+  background: #212338;
+  border: none;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.meter progress::-webkit-progress-bar {
+  background: #212338;
+}
+.meter progress::-webkit-progress-value {
+  background: #688dff;
+  transition: width 0.3s;
+}
+.meter progress::-moz-progress-bar {
+  background: #688dff;
+}
+.comparison small {
+  color: #aaadc7;
+  font-size: 11px;
+}
+@media (max-width: 850px) {
+  .explore {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .hero {
+    padding: 47px 0 96px;
+  }
+  .hero .create {
+    margin-top: 38px;
+    padding-inline: 14px;
+  }
+  .template {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .template button {
+    font-size: 13px;
+  }
+  .command {
+    font-size: clamp(11px, 3vw, 15px);
+    gap: 6px;
+    margin: 18px 0;
+  }
+  .command button {
+    font-size: 12px;
+    padding: 5px 7px;
+  }
+  .hint {
+    font-size: 10px;
+    margin-bottom: 15px;
+  }
+  .comparison {
+    padding: 14px;
+    margin-top: 30px;
+  }
+  .comparison strong {
+    font-size: 11px;
+  }
+  .meter {
+    grid-template-columns: 106px 1fr 62px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .meter output {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .explore[open] .drawer,
+  .hero .create {
+    animation: enter 0.36s ease-out both;
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

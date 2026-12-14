@@ -40,7 +40,7 @@ for route in routes:
     head = (f'<link rel="canonical" href="{canonical}">'
             f'<link rel="alternate" hreflang="en" href="{origin}{path}">'
             f'<link rel="alternate" hreflang="tr" href="{origin}/tr{path}">'
-            '<link rel="icon" href="/mark.svg"><script defer src="/site.js"></script>')
+            '<link rel="icon" href="/mark.svg"><meta http-equiv="Content-Security-Policy" content="default-src &apos;self&apos;; object-src &apos;none&apos;; base-uri &apos;none&apos;; form-action &apos;self&apos;">')
     body = body.replace("</head>", head + "</head>")
     page.write_text(body)
 (out / "sitemap.xml").write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(urls) + "</urlset>")

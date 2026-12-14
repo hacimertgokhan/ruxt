@@ -33,7 +33,7 @@ export function Home({ tr }: { tr: boolean }) {
         <div class="wrap">
           <a class="tag" href={repo + "/releases/tag/v" + version}>
             <b>v{version}</b>
-            {tr ? "Statik önizleme" : "Static preview is here"} <span>→</span>
+            {tr ? "Canlı uygulamalar" : "Introducing Ruxt Live"} <span>→</span>
           </a>
           <h1>
             {tr ? "Rust ile modern" : "The Rust framework"}
@@ -62,6 +62,38 @@ export function Home({ tr }: { tr: boolean }) {
                 <path d="M3 11H2V2H11V3" />
               </svg>
             </button>
+          </div>
+        </div>
+        <div class="create wrap">
+          <div
+            class="template"
+            role="group"
+            aria-label={tr ? "Proje şablonu" : "Project template"}
+          >
+            {[
+              ["TypeScript", "ts"],
+              ["JavaScript", "js"],
+              ["Rust", "rust"],
+              ["Live", "live"],
+            ].map(([label, key]) => (
+              <button
+                data-template={key}
+                aria-pressed={key === "ts" ? "true" : "false"}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div class="command">
+            <span>$</span>
+            <code id="cli">ruxt new studio --ts --git</code>
+            <button hidden id="copy-cli">
+              {tr ? "Kopyala" : "Copy"}
+            </button>
+          </div>
+          <div class="hint">
+            <span id="next-step">ruxt dev studio</span>
+            <a href={docs + "live/"}>SSR · CSR · SSE ↗</a>
           </div>
         </div>
         <canvas id="terrain" aria-hidden="true" />
@@ -105,14 +137,14 @@ export function Home({ tr }: { tr: boolean }) {
           <h2>{tr ? "Çalışma süreleri" : "Inside the runtime"}</h2>
           <p>
             {tr
-              ? "Apple M4 üzerinde 31 grubun ortalama süreleri. Ağ ve HTTP katmanı hariç."
-              : "31 batches on an Apple M4. Timings cover route resolution and rendering, excluding the network and HTTP stack."}
+              ? "Tek bir JSON rotasında 2.000 yerel HTTP isteği. Değerler istemci ve sunucu süresini içerir."
+              : "One JSON endpoint, four implementations. Each measurement includes the local HTTP round trip on an Apple M4."}
           </p>
           <a class="link" href={docs + "benchmarks/"}>
             {tr ? "Yöntemi incele" : "See methodology"} →
           </a>
         </div>
-        <Results tr={tr} />
+        <Comparison tr={tr} />
       </section>
       <section class="band launch">
         <div class="wrap">
@@ -156,6 +188,45 @@ export function Home({ tr }: { tr: boolean }) {
         </div>
       </section>
     </main>
+  );
+}
+function Comparison({ tr }: { tr: boolean }) {
+  return (
+    <div class="comparison">
+      <div>
+        <strong>GET /api/posts/:slug</strong>
+        <button aria-pressed="true" data-stat="median">
+          {tr ? "Medyan" : "Median"}
+        </button>
+        <button aria-pressed="false" data-stat="p95">
+          p95
+        </button>
+      </div>
+      {(
+        [
+          ["Axum", 58.3, 113.8],
+          ["Ruxt · Rust", 65.3, 105.2],
+          ["Node.js", 80, 162.3],
+          ["Ruxt · TypeScript", 375.5, 542.7],
+        ] as const
+      ).map(([label, m, q]) => (
+        <div class="meter">
+          <span>{label}</span>
+          <progress
+            max="550"
+            value={m}
+            data-median={m}
+            data-p95={q}
+            aria-label={label}
+          />
+          <output>{m} µs</output>
+        </div>
+      ))}
+      <small>
+        {tr ? "Düşük süre daha iyi" : "Lower is better"} · 2,000{" "}
+        {tr ? "istek" : "requests"}
+      </small>
+    </div>
   );
 }
 function Results({ tr }: { tr: boolean }) {
@@ -216,6 +287,7 @@ export function Docs({ id, tr }: { id: string; tr: boolean }) {
             <h2>{title}</h2>
             <p>{text}</p>
             {code && <Code code={code} />}
+            {id === "benchmarks" && j === 1 && <Comparison tr={tr} />}
           </section>
         ))}
         {id === "deploy" && (

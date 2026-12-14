@@ -1,6 +1,6 @@
 [package]
 name = "ruxt-web"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 description = "File-based static sites and server-rendered pages in Rust"
 repository = "https://github.com/hacimertgokhan/ruxt"
@@ -9,7 +9,7 @@ readme = "README.md"
 license = "Apache-2.0"
 keywords = ["web", "ssr", "static-site", "routing", "axum"]
 categories = ["web-programming::http-server", "command-line-utilities"]
-include = ["src/**","starter/**","!starter/dist/**","!starter/.ruxt-*/**","example/**","examples/**","tests/**","benches/**","docs/**","Cargo.*","README.md","LICENSE","!example/dist/**","!example/.ruxt-*/**","!**/node_modules/**","!**/.env*","!**/*.pem","!**/*.key","!**/.ruxt-packages.json"]
+include = ["src/**","starter/**","!starter/dist/**","!starter/.ruxt-*/**","example/**","examples/**","tests/**","benches/**","scripts/http_bench.py","docs/**","Cargo.*","README.md","LICENSE","!example/dist/**","!example/.ruxt-*/**","!**/node_modules/**","!**/.env*","!**/*.pem","!**/*.key","!**/.ruxt-packages.json"]
 
 [lib]
 name = "ruxt"
@@ -24,6 +24,7 @@ harness = false
 
 [dependencies]
 anyhow = "1"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
 axum = { version = "0.8", default-features = false, features = ["tokio", "http1", "json", "query"] }
 matchit = "0.8"
 mime_guess = "2"
@@ -34,7 +35,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 subtle = "2"
 tempfile = "3"
-tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "time"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "time", "sync"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

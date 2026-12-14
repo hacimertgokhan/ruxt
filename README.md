@@ -21,7 +21,7 @@ Build websites in **Rust, TypeScript or JavaScript**. Ruxt uses Axum for HTTP, O
 Use stable Rust, Cargo and a C compiler. The first build compiles QuickJS. For this repository, install the package named `ruxt-web` directly from GitHub.
 
 ```sh
-cargo install --git https://github.com/hacimertgokhan/ruxt --tag v0.4.0 --locked ruxt-web
+cargo install --git https://github.com/hacimertgokhan/ruxt --tag v0.5.0 --locked ruxt-web
 ruxt new journal --ts
 ruxt dev journal
 ```
@@ -33,6 +33,18 @@ Open [localhost:3000](http://127.0.0.1:3000/). Edit `journal/app/page.tsx` to se
 | TypeScript / TSX | `ruxt new blog --ts` | `ruxt dev blog` | npm, Bun or pnpm |
 | JavaScript / JSX | `ruxt new blog --js` | `ruxt dev blog` | npm, Bun or pnpm |
 | Rust | `ruxt new blog --rust` | `cargo run --manifest-path blog/Cargo.toml` | Cargo |
+
+## Start a live dashboard
+
+```sh
+ruxt new monitor --live --git
+cd monitor
+cargo run
+```
+
+Open http://127.0.0.1:3000. The [live example](examples/live) combines a server-rendered TSX page, a browser module and a Rust event stream. Use Cargo to run the native endpoint. The optional `--git` flag works with every template and creates a local repository on main without committing or publishing it.
+
+Read the [live guide](https://ruxt.tech/docs/live/) and the [HTTP comparison](docs/benchmarks.md#http-comparison) before choosing between TypeScript and native handlers.
 
 ## One file, one route
 
@@ -83,7 +95,7 @@ To use Ruxt in an existing Rust application, add the following dependency.
 
 ```toml
 [dependencies]
-ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.4.0" }
+ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.5.0" }
 ```
 
 The CLI servers listen on loopback. Review the [request policy](docs/security.md) before deployment. The embedded engine runs trusted project code. It supports server JSX and compatible JavaScript libraries. React hydration, Node built-ins and native npm extensions are outside this preview.

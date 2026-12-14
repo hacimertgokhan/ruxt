@@ -1,5 +1,5 @@
 export const repo = "https://github.com/hacimertgokhan/ruxt";
-export const version = "0.4.0";
+export const version = "0.5.0";
 export const install = `cargo install --git ${repo} --tag v${version} --locked ruxt-web`;
 export const examples = [
   [
@@ -36,9 +36,9 @@ fn main() {
   ],
 ];
 export const metrics = [
-  ["Static page", "131 ns", "149 ns"],
-  ["TSX page + JSX layout", "493.50 µs", "799.12 µs"],
-  ["TypeScript API + JS middleware", "302.49 µs", "356.46 µs"],
+  ["Static page", "123 ns", "131 ns"],
+  ["TSX page + JSX layout", "476.15 µs", "663.05 µs"],
+  ["TypeScript API + JS middleware", "312.58 µs", "525.68 µs"],
 ];
 export function chapters(tr: boolean) {
   const t = (en: string, turkish: string) => (tr ? turkish : en);
@@ -120,6 +120,54 @@ export function chapters(tr: boolean) {
           "Oxc transforms TSX and QuickJS runs the result. Run tsc separately to check types. Browser globals, network access, timers and Node APIs are unavailable in server components.",
           "Oxc TSX kodunu dönüştürür, QuickJS çalıştırır. Türleri tsc ile denetle. Sunucu bileşenlerinde tarayıcı nesneleri, ağ, zamanlayıcılar ve Node API’leri yoktur.",
         ),
+      ],
+    ],
+    [
+      "live",
+      t("SSR, CSR & SSE", "SSR, CSR ve SSE"),
+      t(
+        "Create a Rust server with a TSX dashboard that updates once a second.",
+        "Her saniye güncellenen TSX panelli bir Rust sunucusu oluştur.",
+      ),
+      [
+        t("Start a live project", "Canlı proje başlat"),
+        t(
+          "Use the CLI to create a local Git repository on main. The live template includes a native Rust endpoint. Start it with Cargo and open http://127.0.0.1:3000.",
+          "CLI ile main dalında yerel Git deposu oluştur. Canlı şablon Rust uç noktası içerir. Cargo ile başlat ve http://127.0.0.1:3000 adresini aç.",
+        ),
+        "ruxt new monitor --live --git\ncd monitor\ncargo run",
+      ],
+      [
+        t("Server rendering", "Sunucu tarafı"),
+        t(
+          "The server returns the initial page before JavaScript runs. In app/page.tsx, opt into a browser module with client set to true.",
+          "Sunucu ilk sayfayı JavaScript çalışmadan gönderir. Tarayıcı modülünü app/page.tsx içinde client ile etkinleştir.",
+        ),
+        `export const client = true;
+export default function Page() {
+  return <output id="uptime">Waiting for data</output>;
+}`,
+      ],
+      [
+        t("Client rendering", "Tarayıcı tarafı"),
+        t(
+          "Ruxt loads public/client.js as a same-origin ES module. Render into the DOM explicitly. Never insert untrusted data as HTML. This example uses the native /events endpoint.",
+          "Ruxt public/client.js dosyasını aynı kaynaktan ES modülü olarak yükler. DOM’u kendin güncelle. Güvenilmeyen veriyi HTML olarak ekleme. Örnek yerel /events yolunu kullanır.",
+        ),
+        `const feed = new EventSource("/events");
+feed.onmessage = ({ data }) => {
+  const { uptime } = JSON.parse(data);
+  document.querySelector("#uptime").textContent = uptime;
+};
+window.addEventListener("pagehide", () => feed.close());`,
+      ],
+      [
+        t("Server-sent events", "Sunucudan olaylar"),
+        t(
+          "Create one EventHub per audience and authorize the subscriber before calling subscribe. The example streams only public uptime. Each hub allows 128 subscribers, 64 buffered events and 16 KiB per JSON message. Slow consumers disconnect. Events are not replayed. Static exports need a separate server for /events.",
+          "Her izleyici grubu için ayrı EventHub oluştur. subscribe çağrısından önce yetkiyi doğrula. Örnek yalnızca genel çalışma süresini yayınlar. Sınırlar 128 abone, 64 olay ve ileti başına 16 KiB. Yavaş istemciler ayrılır, geçmiş olaylar aktarılmaz. Statik çıktıda /events için ayrı sunucu gerekir.",
+        ),
+        "curl -N http://127.0.0.1:3000/events",
       ],
     ],
     [
@@ -253,10 +301,18 @@ ruxt bundle .
       [
         t("Reproduce the run", "Ölçümü tekrarla"),
         t(
-          "From the v0.4.0 repository root on stable Rust, run the optimized benchmark. Reference machine: Apple M4, macOS 26.5, rustc 1.98.0.",
-          "v0.4.0 deposunun kökünde kararlı Rust ile ölç. Referans makine Apple M4, macOS 26.5, rustc 1.98.0.",
+          "From the v0.5.0 repository root on stable Rust, run the optimized benchmark. Reference machine: Apple M4, macOS 26.5, rustc 1.98.0.",
+          "v0.5.0 deposunun kökünde kararlı Rust ile ölç. Referans makine Apple M4, macOS 26.5, rustc 1.98.0.",
         ),
         "cargo bench --locked --bench runtime",
+      ],
+      [
+        t("HTTP comparison", "HTTP karşılaştırması"),
+        t(
+          "Run with Python 3 and Node.js. Each server receives 100 warmups and 2,000 measured requests on one persistent loopback connection. Times include client overhead. Ruxt applies the firewall to both variants. TypeScript includes middleware and a fresh QuickJS runtime. Axum and Node use minimal handlers. This measures one JSON route without TLS or concurrency.",
+          "Python 3 ve Node.js ile çalıştır. Her sunucuya kalıcı yerel bağlantıda 100 ısınma ve 2.000 ölçüm isteği gider. İstemci maliyeti dahildir. İki Ruxt yolunda güvenlik duvarı, TypeScript’te ayrıca ara katman ve yeni QuickJS ortamı var. Axum ve Node sade işleyiciler kullanır. Tek JSON rotası ölçülür. TLS ve eşzamanlı trafik yoktur.",
+        ),
+        "python3 scripts/http_bench.py",
       ],
       [
         t("Reading the results", "Sonuçları okuma"),

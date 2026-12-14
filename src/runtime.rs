@@ -315,7 +315,7 @@ impl Runtime {
                 };
                 v
             };
-            let req = serde_json::json!({"params":params,"query":query,"path":path,"method":method,"body":data,"stylesheet":self.site.lookup("/style.css").is_some()});
+            let req = serde_json::json!({"params":params,"query":query,"path":path,"method":method,"body":data,"clientModule":self.site.lookup("/client.js").is_some(),"stylesheet":self.site.lookup("/style.css").is_some()});
             let out = self.scripts.run(key, req)?;
             ensure!((200..=599).contains(&out.status), "invalid response status");
             return Ok((

@@ -114,7 +114,7 @@ async fn main() -> Result<()> {
     }
     if matches!(command.as_str(), "--help" | "-h" | "") {
         println!(
-            "ruxt new <directory> [--ts|--js|--rust]\nruxt dev|serve|build|preview|bundle|routes [project]\n  bundle  Prepare declared JS dependencies\n  routes  List registered paths\n  dev     Preview with live reload\n  serve   Serve static, SSR and API routes\n  build   Export static pages to dist\n  preview Serve the last static build on loopback"
+            "ruxt new <directory> [--ts|--js|--rust|--live] [--git]\nruxt dev|serve|build|preview|bundle|routes [project]\n  bundle  Prepare declared JS dependencies\n  routes  List registered paths\n  dev     Preview with live reload\n  serve   Serve static, SSR and API routes\n  build   Export static pages to dist\n  preview Serve the last static build on loopback"
         );
         return Ok(());
     }
@@ -122,9 +122,43 @@ async fn main() -> Result<()> {
         let dir = args
             .next()
             .ok_or_else(|| anyhow::anyhow!("specify a new project directory"))?;
-        let language = args.next().unwrap_or_else(|| "--ts".to_owned());
-        anyhow::ensure!(args.next().is_none(), "unexpected arguments");
-        return scaffold::create(Path::new(&dir), &language);
+        if matches!(dir.as_str(), "--help" | "-h") {
+            println!(
+                "ruxt new <directory> [--ts|--js|--rust|--live] [--git]\n  --ts    TypeScript and TSX (default)\n  --js    JavaScript and JSX\n  --rust  Native Rust server\n  --live  TSX dashboard, browser module and Rust event stream\n  --git   Initialize a local repository on main"
+            );
+            return Ok(());
+        }
+        anyhow::ensure!(
+            !dir.starts_with('-'),
+            "provide a new project directory before flags"
+        );
+        let mut language = None;
+        let mut git = false;
+        for flag in args {
+            match flag.as_str() {
+                "--git" if !git => git = true,
+                "--ts" | "--js" | "--rust" | "--live" if language.is_none() => {
+                    language = Some(flag)
+                }
+                _ => bail!("choose one template and optionally --git"),
+            }
+        }
+        let root = Path::new(&dir);
+        scaffold::create(root, language.as_deref().unwrap_or("--ts"))?;
+        if git {
+            let status = std::process::Command::new("git")
+                .current_dir(root)
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_WORK_TREE")
+                .args(["init", "--quiet", "--initial-branch=main"])
+                .status()?;
+            anyhow::ensure!(
+                status.success(),
+                "project created, Git initialization failed"
+            );
+            println!("Initialized local repository on main");
+        }
+        return Ok(());
     }
     let root = PathBuf::from(args.next().unwrap_or_else(|| ".".into()));
     if args.next().is_some() {
@@ -147,7 +181,7 @@ async fn main() -> Result<()> {
             println!("  1/3   Loaded application and request policy");
             let site = runtime.compile_static()?;
             let (pages, assets, bytes) = site.totals();
-            println!("  2/3   Rendered {pages} pages and {assets} assets");
+            println!("  2/3   Pages  {pages}   ·   Assets  {assets}");
             site.write(&root)?;
             println!(
                 "  3/3   Wrote {}   ({:.1} KiB)",
