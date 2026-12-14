@@ -10,62 +10,82 @@
 <p align="center">
   <a href="https://ruxt.hacimertgokhan.com/en/">Website</a> ·
   <a href="docs/guide.md">Routing guide</a> ·
-  <a href="examples/server.rs">Rust example</a> ·
+  <a href="examples/native.rs">Rust example</a> ·
   <a href="docs/benchmarks.md">Benchmarks</a>
 </p>
 
-Ruxt turns HTML files into routes. Export a static site, or run a Rust server when a page needs request data. Use the same layout for both and add Axum handlers for endpoints that need application logic.
+Build websites in **Rust, TypeScript or JavaScript**. Ruxt uses Axum for HTTP, Oxc for TS and JSX transforms, and QuickJS for server-side components. You can write a whole app without creating an HTML file.
 
-## Try it
+## Start a project
 
-Install a current stable Rust toolchain. From a fresh checkout, start the development server.
+Use stable Rust, Cargo and a C compiler. The first build compiles QuickJS. For this repository, install the package named `ruxt-web` directly from GitHub.
+
+```sh
+cargo install --git https://github.com/hacimertgokhan/ruxt --tag v0.3.0 --locked ruxt-web
+ruxt new journal --ts
+ruxt dev journal
+```
+
+Open [localhost:3000](http://127.0.0.1:3000/). Edit `journal/app/page.tsx` to see the preview reload. Try [a dynamic page](http://127.0.0.1:3000/posts/hello?reader=Alex) and [its JSON endpoint](http://127.0.0.1:3000/api/posts/hello).
+
+| Language | Create | Run | Dependencies |
+| --- | --- | --- | --- |
+| TypeScript / TSX | `ruxt new blog --ts` | `ruxt dev blog` | npm, Bun or pnpm |
+| JavaScript / JSX | `ruxt new blog --js` | `ruxt dev blog` | npm, Bun or pnpm |
+| Rust | `ruxt new blog --rust` | `cargo run --manifest-path blog/Cargo.toml` | Cargo |
+
+## One file, one route
+
+```tsx
+// app/posts/[slug]/page.tsx
+type Props = { params: { slug: string } };
+
+export default function Post({ params }: Props) {
+  return <article><h1>{params.slug}</h1></article>;
+}
+```
+
+```ts
+// app/api/posts/[slug]/route.ts
+export function GET({ params }: { params: { slug: string } }) {
+  return { slug: params.slug };
+}
+```
+
+Native components compose as Rust values. Use Axum for handlers, state and extractors.
+
+```rust
+use ruxt::ui::{article, h1, page};
+
+let view = page("Journal", article().child(h1().text("First post")));
+```
+
+| Command | Purpose |
+| --- | --- |
+| `ruxt routes journal` | Show registered paths |
+| `ruxt bundle journal` | Bundle [approved JavaScript dependencies](docs/packages.md) |
+| `ruxt serve journal` | Serve a snapshot with SSR and JSON endpoints |
+| `ruxt build journal` | Export selected public pages to `journal/dist/` |
+
+## Explore the repository
 
 ```sh
 git clone https://github.com/hacimertgokhan/ruxt.git
 cd ruxt
-cargo run --locked -- dev example
+cargo run --locked -- dev starter
+# Stop with Ctrl+C before starting another example.
+cargo run --locked --example native
+cargo run --locked --example server
 ```
 
-Open [the homepage](http://127.0.0.1:3000/), then edit `example/pages/index.html`. Saving a change refreshes the preview. Try [a server-rendered page](http://127.0.0.1:3000/posts/hello?reader=Alex) and [its JSON endpoint](http://127.0.0.1:3000/api/posts/hello?reader=Alex).
-
-## Install with Cargo
-
-```sh
-cargo install --git https://github.com/hacimertgokhan/ruxt --tag v0.2.1 --locked ruxt-web
-```
-
-The package is **ruxt-web**. Both the executable and the Rust library are named **ruxt**. Use the Git URL above for this project. The crate named `ruxt` on crates.io is unrelated.
-
-| Command | Result |
-| --- | --- |
-| `ruxt dev example` | Local preview with browser reload |
-| `ruxt serve example` | In-memory snapshot with SSR and file-backed JSON routes |
-| `ruxt build example` | Static files in `example/dist/` |
-
-## File routes
-
-| Source | URL | Mode |
-| --- | --- | --- |
-| `pages/index.html` | `/` | Static |
-| `pages/en/index.html` | `/en/` | Static |
-| `server/pages/posts/[slug].html` | `/posts/hello` | SSR |
-| `server/api/posts/[slug].json` | `/api/posts/hello` | JSON |
-| `public/style.css` | `/style.css` | Static asset |
-
-The static build excludes the server directory. Both CLI servers bind to loopback on port 3000. Run the [native Rust example](examples/server.rs) for a POST endpoint and middleware.
-
-## Use as a library
+To use Ruxt in an existing Rust application, add the following dependency.
 
 ```toml
 [dependencies]
-ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.2.1" }
+ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.3.0" }
 ```
 
-```rust
-let app = ruxt::Runtime::load("example")?.router();
-```
-
-The returned router accepts Axum routes and layers. See the [guide](docs/guide.md) for template syntax, deployment boundaries and a working example.
+The CLI servers listen on loopback. Review the [request policy](docs/security.md) before deployment. The embedded engine runs trusted project code. It supports server JSX and compatible JavaScript libraries. React hydration, Node built-ins and native npm extensions are outside this preview.
 
 ## Verify
 
@@ -78,4 +98,4 @@ cargo bench --locked --bench runtime
 
 ## License
 
-Copyright 2026 Hacı Mert Gökhan. Licensed under the [Apache License, Version 2.0](LICENSE).
+Copyright 2026 Hacı Mert Gökhan. [Apache-2.0](LICENSE).

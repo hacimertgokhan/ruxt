@@ -1,0 +1,5 @@
+{
+  "staticRoutes": ["/"],
+  "deny": ["/internal"],
+  "protected": ["/api/private"]
+}

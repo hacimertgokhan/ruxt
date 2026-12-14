@@ -1,0 +1,81 @@
+use anyhow::{Context, Result, ensure};
+use std::{fs, path::Path};
+pub fn create(root: &Path, language: &str) -> Result<()> {
+    ensure!(
+        matches!(language, "--ts" | "--js" | "--rust"),
+        "choose --ts, --js or --rust"
+    );
+    fs::create_dir(root).context("choose a new directory")?;
+    let write = |key: &str, data: &str| -> Result<()> {
+        let file = root.join(key);
+        fs::create_dir_all(file.parent().unwrap())?;
+        fs::write(file, data)?;
+        Ok(())
+    };
+    write(
+        ".gitignore",
+        "/target/\n/dist/\n.ruxt-*\n.env*\nnode_modules/\n",
+    )?;
+    if language == "--rust" {
+        write(
+            "Cargo.toml",
+            r#"[package]
+name = "ruxt-app"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.3.0" }
+axum = "0.8"
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+"#,
+        )?;
+        write(
+            "src/main.rs",
+            &include_str!("../examples/native.rs")
+                .replace("cargo run --locked --example native", "cargo run"),
+        )?;
+        println!("Run cargo run from {}", root.display());
+        return Ok(());
+    }
+    macro_rules! copy { ($($file:literal),+) => { $(write($file,include_str!(concat!("../starter/",$file)))?;)+ }; }
+    copy!(
+        "ruxt.config.json",
+        "public/style.css",
+        "app/layout.jsx",
+        "app/api/middleware.js"
+    );
+    if language == "--ts" {
+        copy!(
+            "tsconfig.json",
+            "app/types.d.ts",
+            "app/page.tsx",
+            "app/components/heading.tsx",
+            "app/posts/[slug]/page.tsx",
+            "app/api/posts/[slug]/route.ts"
+        );
+    } else {
+        write(
+            "app/page.jsx",
+            r#"export default function Home() {
+  return <main><h1>Ruxt journal</h1><a href="/posts/hello">Read a post</a></main>;
+}
+"#,
+        )?;
+        write(
+            "app/posts/[slug]/page.js",
+            r#"export default function Post({ params }) {
+  return Ruxt.h("h1", null, params.slug);
+}
+"#,
+        )?;
+        write(
+            "app/api/posts/[slug]/route.js",
+            "export function GET({ params }) { return { slug: params.slug }; }\n",
+        )?;
+    }
+    println!("Run ruxt dev {}", root.display());
+    Ok(())
+}

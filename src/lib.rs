@@ -1,5 +1,10 @@
 //! Ruxt's static compiler and route table. Only declared files enter the table.
+mod firewall;
+pub mod packages;
+pub use firewall::Firewall;
 mod runtime;
+mod script;
+pub mod ui;
 use anyhow::{Context, Result, ensure};
 pub use runtime::Runtime;
 use std::{collections::BTreeMap, fs, path::Path};
@@ -33,6 +38,14 @@ impl Site {
     }
 
     fn from_root(root: &Path) -> Result<Self> {
+        if !root.join("pages").exists() && !root.join("server").exists() {
+            let mut site = Self::default();
+            let public = root.join("public");
+            if public.try_exists()? {
+                site.collect(&public, "", None)?
+            }
+            return Ok(site);
+        }
         let layout = root.join("layout.html");
         ensure!(
             layout.symlink_metadata()?.is_file(),

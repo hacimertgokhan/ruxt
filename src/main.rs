@@ -1,12 +1,13 @@
+mod scaffold;
 use anyhow::{Result, bail};
 use axum::{
     Router,
     extract::State,
     http::{HeaderMap, StatusCode, Uri, header},
     response::{IntoResponse, Response},
-    routing::get,
+    routing::any,
 };
-use ruxt::{Runtime, Site};
+use ruxt::Runtime;
 use std::path::{Path, PathBuf};
 const RESERVED: &str = "/__ruxt";
 const SCRIPT: &str = "/__ruxt/reload.js";
@@ -49,7 +50,13 @@ fn reply(content_type: &str, data: Vec<u8>) -> Response {
         .into_response()
 }
 
-async fn preview(State(root): State<PathBuf>, headers: HeaderMap, uri: Uri) -> Response {
+async fn preview(
+    State(root): State<PathBuf>,
+    headers: HeaderMap,
+    uri: Uri,
+    method: axum::http::Method,
+    body: axum::body::Bytes,
+) -> Response {
     if !matches!(
         headers.get(header::HOST).and_then(|h| h.to_str().ok()),
         Some("127.0.0.1:3000" | "localhost:3000")
@@ -73,10 +80,12 @@ async fn preview(State(root): State<PathBuf>, headers: HeaderMap, uri: Uri) -> R
         if uri.path() == REVISION {
             return reply("text/plain; charset=utf-8", site.revision().into_bytes());
         }
-        let (name, data) = match site.resolve(&uri) {
-            Ok(Some(pair)) => pair,
-            Ok(None) => return StatusCode::NOT_FOUND.into_response(),
-            Err(_) => return StatusCode::BAD_REQUEST.into_response(),
+        let (status, name, data) = match site.dispatch(&uri, method.as_str(), &body) {
+            Ok(value) => value,
+            Err(e) => {
+                eprintln!("{e:#}");
+                return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+            }
         };
         let mime = mime_guess::from_path(name).first_or_octet_stream();
         let content_type = if mime.type_() == "text" {
@@ -89,7 +98,7 @@ async fn preview(State(root): State<PathBuf>, headers: HeaderMap, uri: Uri) -> R
         } else {
             data
         };
-        reply(&content_type, bytes)
+        (status, reply(&content_type, bytes)).into_response()
     })
     .await
     .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
@@ -105,20 +114,39 @@ async fn main() -> Result<()> {
     }
     if matches!(command.as_str(), "--help" | "-h" | "") {
         println!(
-            "ruxt dev|serve|build [project]\n  dev     Preview with live reload\n  serve   Serve static, SSR and API routes\n  build   Export static pages to dist"
+            "ruxt new <directory> [--ts|--js|--rust]\nruxt dev|serve|build|bundle|routes [project]\n  bundle  Prepare declared JS dependencies\n  routes  List registered paths\n  dev     Preview with live reload\n  serve   Serve static, SSR and API routes\n  build   Export static pages to dist"
         );
         return Ok(());
     }
+    if command == "new" {
+        let dir = args
+            .next()
+            .ok_or_else(|| anyhow::anyhow!("specify a new project directory"))?;
+        let language = args.next().unwrap_or_else(|| "--ts".to_owned());
+        anyhow::ensure!(args.next().is_none(), "unexpected arguments");
+        return scaffold::create(Path::new(&dir), &language);
+    }
     let root = PathBuf::from(args.next().unwrap_or_else(|| ".".into()));
     if args.next().is_some() {
-        bail!("usage: ruxt build|dev|serve [project]")
+        bail!("run ruxt --help for usage")
     }
     match command.as_str() {
-        "build" => {
-            if root.join("server").exists() {
-                eprintln!("Static export excludes server routes. Use ruxt serve for SSR and APIs.");
+        "bundle" => {
+            ruxt::packages::bundle(&root)?;
+            println!("Prepared .ruxt-packages.json");
+        }
+        "routes" => {
+            for route in Runtime::load(root)?.paths() {
+                println!("{route}");
             }
-            Site::load(&root)?.write(&root)?;
+        }
+        "build" => {
+            if root.join("server").exists() || root.join("app").exists() {
+                eprintln!(
+                    "Static export excludes request-time routes. Use ruxt serve for SSR and APIs."
+                );
+            }
+            Runtime::load(&root)?.export(&root)?;
             println!("Built {}", root.join("dist").display());
         }
         "serve" => {
@@ -129,12 +157,13 @@ async fn main() -> Result<()> {
         }
         "dev" => {
             dev_site(&root)?;
-            let app = Router::new().fallback_service(get(preview).with_state(root));
+            let app = ruxt::Firewall::load(&root)?
+                .wrap(Router::new().fallback_service(any(preview).with_state(root)));
             let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
             println!("Ruxt dev http://127.0.0.1:3000");
             axum::serve(listener, app).await?;
         }
-        _ => bail!("usage: ruxt build|dev|serve [project]"),
+        _ => bail!("run ruxt --help for usage"),
     }
     Ok(())
 }
@@ -179,13 +208,19 @@ mod tests {
             let mut h = HeaderMap::new();
             h.insert(header::HOST, "bad.test".parse().unwrap());
             assert_eq!(
-                preview(state.clone(), h.clone(), uri.clone())
-                    .await
-                    .status(),
+                preview(
+                    state.clone(),
+                    h.clone(),
+                    uri.clone(),
+                    axum::http::Method::GET,
+                    Default::default()
+                )
+                .await
+                .status(),
                 StatusCode::FORBIDDEN
             );
             h.insert(header::HOST, "127.0.0.1:3000".parse().unwrap());
-            let r = preview(state, h, uri).await;
+            let r = preview(state, h, uri, axum::http::Method::GET, Default::default()).await;
             if path == SCRIPT || path == REVISION {
                 assert_eq!(r.status(), StatusCode::OK);
                 assert_eq!(r.headers()[header::CACHE_CONTROL], "no-store");

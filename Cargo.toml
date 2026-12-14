@@ -1,6 +1,6 @@
 [package]
 name = "ruxt-web"
-version = "0.2.1"
+version = "0.3.0"
 edition = "2024"
 description = "File-based static sites and server-rendered pages in Rust"
 repository = "https://github.com/hacimertgokhan/ruxt"
@@ -9,7 +9,7 @@ readme = "README.md"
 license = "Apache-2.0"
 keywords = ["web", "ssr", "static-site", "routing", "axum"]
 categories = ["web-programming::http-server", "command-line-utilities"]
-include = ["src/**","example/**","examples/**","tests/**","benches/**","docs/**","Cargo.*","README.md","LICENSE","!example/dist/**","!example/.ruxt-*/**"]
+include = ["src/**","starter/**","!starter/dist/**","!starter/.ruxt-*/**","example/**","examples/**","tests/**","benches/**","docs/**","Cargo.*","README.md","LICENSE","!example/dist/**","!example/.ruxt-*/**","!**/node_modules/**","!**/.env*","!**/*.pem","!**/*.key","!**/.ruxt-packages.json"]
 
 [lib]
 name = "ruxt"
@@ -27,10 +27,14 @@ anyhow = "1"
 axum = { version = "0.8", default-features = false, features = ["tokio", "http1", "json", "query"] }
 matchit = "0.8"
 mime_guess = "2"
+oxc = { version = "0.163", features = ["transformer", "codegen", "semantic"] }
 percent-encoding = "2"
+rquickjs = { version = "0.15", features = ["loader"] }
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+subtle = "2"
 tempfile = "3"
-tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "time"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

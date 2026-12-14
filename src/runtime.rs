@@ -6,7 +6,7 @@ use axum::{
     extract::{DefaultBodyLimit, Query, State},
     http::{StatusCode, Uri, header},
     response::{IntoResponse, Response},
-    routing::get,
+    routing::any,
 };
 use serde_json::Value;
 use std::{
@@ -18,18 +18,21 @@ use std::{
 };
 
 enum View {
+    Script(String),
     Html(Vec<u8>),
     Json(Value),
 }
 /// Immutable snapshot of a project. Reuse it across requests.
 pub struct Runtime {
     site: Site,
+    firewall: crate::Firewall,
+    scripts: crate::script::Scripts,
     routes: matchit::Router<View>,
     sources: BTreeMap<String, String>,
 }
 type Fields = BTreeMap<String, String>;
 
-fn route(key: &str) -> Result<String> {
+pub(crate) fn route(key: &str) -> Result<String> {
     let mut result = String::new();
     let mut fields = std::collections::HashSet::new();
     for part in key.split('/') {
@@ -101,7 +104,9 @@ impl Runtime {
         let site = Site::from_root(root)?;
         let mut app = Self {
             site,
+            firewall: crate::Firewall::load(root)?,
             routes: matchit::Router::new(),
+            scripts: Default::default(),
             sources: BTreeMap::new(),
         };
         let dir = root.join("server");
@@ -118,8 +123,37 @@ impl Runtime {
                 }
             }
         }
+        let modules = root.join("app");
+        if modules.try_exists()? {
+            app.scripts.collect(&modules, "")?;
+            app.scripts.link()?;
+            let packages = root.join(".ruxt-packages.json");
+            if packages.try_exists()? {
+                ensure!(
+                    packages.symlink_metadata()?.is_file()
+                        && packages.metadata()?.len() <= 64 * 1024 * 1024,
+                    "expected a regular bundle"
+                );
+                let map: BTreeMap<String, String> = serde_json::from_slice(&fs::read(packages)?)?;
+                for (name, source) in map {
+                    ensure!(crate::packages::valid_name(&name), "invalid package name");
+                    app.scripts.modules.insert(name, source);
+                }
+            }
+            for url in app.scripts.routes.keys() {
+                ensure!(
+                    app.site.lookup(url).is_none(),
+                    "static route collision: {url}"
+                );
+                app.routes
+                    .insert(url.clone(), View::Script(url.clone()))
+                    .with_context(|| format!("conflicting app route {url}"))?;
+            }
+        }
         ensure!(
-            app.site.lookup("/").is_some() || app.sources.contains_key("/"),
+            app.scripts.routes.contains_key("/")
+                || app.site.lookup("/").is_some()
+                || app.sources.contains_key("/"),
             "a static or server index.html is required"
         );
         Ok(app)
@@ -173,6 +207,18 @@ impl Runtime {
         }
         Ok(())
     }
+    pub fn paths(&self) -> Vec<&str> {
+        let mut paths: Vec<_> = self
+            .site
+            .routes
+            .keys()
+            .chain(self.sources.keys())
+            .chain(self.scripts.routes.keys())
+            .map(String::as_str)
+            .collect();
+        paths.sort_unstable();
+        paths
+    }
     pub fn site(&self) -> &Site {
         &self.site
     }
@@ -180,9 +226,114 @@ impl Runtime {
         let mut hash = DefaultHasher::new();
         self.site.revision().hash(&mut hash);
         self.sources.hash(&mut hash);
+        self.scripts.modules.hash(&mut hash);
         format!("{:016x}", hash.finish())
     }
+    pub fn export(mut self, root: &Path) -> Result<()> {
+        for path in self.site.routes.keys() {
+            ensure!(
+                !self.firewall.hidden(path),
+                "static export conflicts with policy: {path}"
+            );
+        }
+        for url in self.firewall.static_routes() {
+            ensure!(
+                self.scripts.exportable.contains(url) && !self.firewall.hidden(url),
+                "cannot export a guarded or non-static page: {url}"
+            );
+            let (status, name, bytes) = self.dispatch(&url.parse()?, "GET", &[])?;
+            ensure!(
+                status == StatusCode::OK && name == "page.html",
+                "failed to export {url}"
+            );
+            let key = if url == "/" {
+                "index.html".to_string()
+            } else {
+                format!("{}/index.html", &url[1..])
+            };
+            ensure!(
+                self.site.lookup(&format!("/{key}")).is_none()
+                    && !self.site.files.contains_key(&key),
+                "conflicting output {key}"
+            );
+            self.site.files.insert(key, bytes);
+        }
+        ensure!(
+            self.site.files.contains_key("index.html"),
+            "No static homepage. Use ruxt serve for guarded or dynamic pages."
+        );
+        self.site.write(root)
+    }
     pub fn resolve(&self, uri: &Uri) -> Result<Option<(String, Vec<u8>)>> {
+        let (status, name, data) = self.dispatch(uri, "GET", &[])?;
+        if status == StatusCode::NOT_FOUND {
+            return Ok(None);
+        }
+        ensure!(status.is_success(), "route returned {status}");
+        Ok(Some((name, data)))
+    }
+    pub fn dispatch(
+        &self,
+        uri: &Uri,
+        method: &str,
+        body: &[u8],
+    ) -> Result<(StatusCode, String, Vec<u8>)> {
+        let path = uri.path();
+        let path = if path == "/" {
+            path
+        } else {
+            path.strip_suffix('/').unwrap_or(path)
+        };
+        let method = if method == "HEAD" { "GET" } else { method };
+        let error =
+            |status: StatusCode| Ok((status, "error.txt".into(), status.to_string().into_bytes()));
+        if self.site.lookup(uri.path()).is_none()
+            && !path.starts_with("/__ruxt")
+            && let Ok(found) = self.routes.at(path)
+            && let View::Script(key) = found.value
+        {
+            let mut params = Fields::new();
+            for (k, v) in found.params.iter() {
+                let Ok(value) = percent_encoding::percent_decode_str(v).decode_utf8() else {
+                    return error(StatusCode::BAD_REQUEST);
+                };
+                params.insert(k.to_owned(), value.into_owned());
+            }
+            let Ok(Query(query)) = Query::<Fields>::try_from_uri(uri) else {
+                return error(StatusCode::BAD_REQUEST);
+            };
+            let data: Value = if body.is_empty() {
+                Value::Null
+            } else {
+                let Ok(v) = serde_json::from_slice(body) else {
+                    return error(StatusCode::BAD_REQUEST);
+                };
+                v
+            };
+            let req = serde_json::json!({"params":params,"query":query,"path":path,"method":method,"body":data,"stylesheet":self.site.lookup("/style.css").is_some()});
+            let out = self.scripts.run(key, req)?;
+            ensure!((200..=599).contains(&out.status), "invalid response status");
+            return Ok((
+                StatusCode::from_u16(out.status)?,
+                if out.html {
+                    "page.html"
+                } else {
+                    "response.json"
+                }
+                .to_owned(),
+                out.body.into_bytes(),
+            ));
+        }
+        if method != "GET" {
+            return error(StatusCode::METHOD_NOT_ALLOWED);
+        }
+        match self.legacy(uri) {
+            Ok(Some((name, bytes))) => Ok((StatusCode::OK, name, bytes)),
+            Ok(None) => error(StatusCode::NOT_FOUND),
+            Err(_) => error(StatusCode::BAD_REQUEST),
+        }
+    }
+    fn legacy(&self, uri: &Uri) -> Result<Option<(String, Vec<u8>)>> {
         let path = uri.path();
         if let Some((key, bytes)) = self.site.lookup(path) {
             return Ok(Some((key.to_string(), bytes.to_owned())));
@@ -207,6 +358,7 @@ impl Runtime {
             values.insert(format!("query.{k}"), v);
         }
         match found.value {
+            View::Script(_) => Ok(None),
             View::Html(s) => Ok(Some((
                 "page.html".into(),
                 fill(std::str::from_utf8(s)?, &values, true).into_bytes(),
@@ -218,18 +370,38 @@ impl Runtime {
             }
         }
     }
-    /// Register native handlers before applying standard Axum middleware.
+    /// Return a router with the project firewall already applied.
     pub fn router(self) -> Router {
-        Router::new()
-            .fallback_service(get(serve).with_state(Arc::new(self)))
-            .layer(DefaultBodyLimit::max(1024 * 1024))
+        self.with_native(Router::new())
+    }
+    /// Add native Axum routes *inside* this project's HTTP policy.
+    pub fn with_native(self, native: Router) -> Router {
+        let policy = self.firewall.clone();
+        policy.wrap(
+            native
+                .fallback_service(any(serve).with_state(Arc::new(self)))
+                .layer(DefaultBodyLimit::max(1024 * 1024)),
+        )
     }
 }
-async fn serve(State(app): State<Arc<Runtime>>, uri: Uri) -> Response {
-    let (name, data) = match app.resolve(&uri) {
-        Ok(Some(pair)) => pair,
-        Ok(None) => return StatusCode::NOT_FOUND.into_response(),
-        Err(_) => return StatusCode::BAD_REQUEST.into_response(),
+async fn serve(
+    State(app): State<Arc<Runtime>>,
+    uri: Uri,
+    method: axum::http::Method,
+    body: axum::body::Bytes,
+) -> Response {
+    static PERMITS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(8);
+    let Ok(permit) = PERMITS.try_acquire() else {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    };
+    let result = tokio::task::spawn_blocking(move || {
+        let _guard = permit;
+        app.dispatch(&uri, method.as_str(), &body)
+    })
+    .await;
+    let (status, name, data) = match result {
+        Ok(Ok(out)) => out,
+        _ => return StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     };
     let mime = mime_guess::from_path(name).first_or_octet_stream();
     let content_type = if mime.type_() == "text" {
@@ -238,6 +410,7 @@ async fn serve(State(app): State<Arc<Runtime>>, uri: Uri) -> Response {
         mime.to_string()
     };
     (
+        status,
         [
             (header::CONTENT_TYPE, content_type.as_str()),
             (header::CACHE_CONTROL, "no-store"),

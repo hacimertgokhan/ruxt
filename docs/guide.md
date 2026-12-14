@@ -1,62 +1,41 @@
-# Routing guide
+# Routing and rendering
 
-## Project structure
+## Route map
 
-Place a shared `layout.html` at the project root. Include `{{content}}` where the body belongs. Every page starts with a metadata line followed by HTML.
+Use `ruxt routes starter` to inspect the bundled example. Files under `app/` can use .ts, .tsx, .js or .jsx. Module imports use exact relative paths with extensions.
 
-```html
-en|Notes
-<h1>Notes</h1>
-```
+| File | Effect |
+| --- | --- |
+| `app/page.tsx` | Homepage |
+| `app/layout.jsx` | Shared wrapper receiving children |
+| `app/(news)/posts/[slug]/page.tsx` | A page at /posts/hello |
+| `app/docs/[...path]/page.tsx` | Catch-all for one or more segments |
+| `app/api/posts/[slug]/route.ts` | Named HTTP method handlers returning JSON |
+| `app/api/middleware.js` | Request hook scoped to app modules in the API subtree |
+| `app/components/heading.tsx` | Importable component without a public route |
+| `public/style.css` | Automatically linked stylesheet |
 
-The first line uses pipe-separated fields in this order. Unused fields can be left empty.
+Groups in parentheses do not contribute a URL segment. Exact matches win over parameters. Duplicate patterns, repeated parameter names and conflicting module basenames fail at load time. Static assets take precedence. Use distinct asset paths. Only the `public/` directory is copied as assets. Keep server code and credentials out of it.
 
-```text
-lang|title|summary|url|alt|nav|footer
-```
+## Page lifecycle
 
-Ruxt inserts those fields into matching layout placeholders such as `{{title}}`. Layouts, metadata and page markup must come from trusted files. Keep credentials and private content outside published paths.
+Ruxt compiles trusted modules into memory. Each script request creates a QuickJS runtime and receives an object with `params`, `query`, `method`, `path` and parsed JSON `body`. Hooks run from the outermost directory inward. A hook may return `{ status: 403, body: { error: "Denied" } }` to stop dispatch. Returning nothing continues. Do authorization in the Rust boundary and the handler. Module initialization can precede JS hooks.
 
-## Request-time pages
+A page exports a default function. The result passes through the closest layout first and then ancestor layouts. Export `title` and `lang` constants in the page for document metadata. JSX text is escaped. In plain JS or TS use `Ruxt.h("h1", null, params.slug)`. Promise-based functions can use immediately resolvable promises. Network, timers, browser globals and Node APIs are unavailable.
 
-Save this as `server/pages/posts/[slug].html`.
-
-```html
-en|Post
-<h1>{{params.slug}}</h1>
-<p>Requested by {{query.reader}}</p>
-```
-
-With `ruxt serve example`, a request to `/posts/hello?reader=Alex` fills both slots per request. Missing values become empty strings. HTML substitutions escape text once. Use them in text nodes only. They do not validate URLs, JavaScript, CSS or arbitrary HTML.
-
-Use `[name]` for one segment and a final `[...path]` for a catch-all. A literal route takes priority over a parameter. Static files resolve first. Duplicate patterns fail during loading. Put a single homepage in either `pages/index.html` or `server/pages/index.html`. Static export requires the former.
-
-## JSON and Rust handlers
-
-A file at `server/api/posts/[slug].json` serves GET and HEAD under `/api/posts/hello`.
-
-```json
-{"slug":"{{params.slug}}","reader":"{{query.reader}}","draft":false}
-```
-
-Only string values receive substitutions. JSON keys, booleans and numbers keep their types. For database access, authentication, custom status codes or mutations, register native handlers on the router. The [example](../examples/server.rs) adds a POST route and sets an application header in middleware.
+API modules export functions named GET, POST, PUT, PATCH or DELETE. HEAD uses GET. Assign `request.status` to customize the response code. For JSON request bodies send Content-Type application/json. For example, with the starter running locally, try the following.
 
 ```sh
-cargo run --locked --example server
+curl http://127.0.0.1:3000/api/posts/hello -H 'Content-Type: application/json' -d '{"title":"First post"}'
 ```
 
-From another shell, run the following request.
+## Native Rust
 
-```sh
-curl -i http://127.0.0.1:3000/api/echo -H 'Content-Type: application/json' -d '{"message":"Hello"}'
-```
+Use `ruxt new blog --rust` for a standalone Cargo project. Add Rust packages through Cargo. The Rust starter builds a native process with ordinary Rust functions and Axum routing. The [mixed server](../examples/server.rs) adds a native POST route alongside the TSX starter using `Runtime::with_native`. Register native routes before applying the outer firewall. Recompile native code after edits.
 
-Look for `x-app: ruxt-example` on both the response and the file routes. Add layers after registering handlers so they cover every intended route.
+## Commands and deployment
 
-## Deployment
-
-Use `ruxt build example` on a trusted project. Publish only its `dist/` directory. The compiler stages each build separately and preserves the preceding output under `.ruxt-previous-*/dist`. Clean those backups as needed.
-
-For SSR, keep the Rust process running. The CLI listens on 127.0.0.1:3000, snapshots templates at startup and does not inject development scripts. Restart it after changing files. For a public deployment, configure TLS, request limits and access controls at the application or reverse proxy. File-backed endpoints are public to everyone who can reach the server.
-
-Development mode rebuilds a snapshot per request and polls for output changes. Use it only for small, local projects. The preview reserves `/__ruxt` for its reload client.
+- `ruxt dev starter` rebuilds the snapshot for local previews. Restart after changing the firewall configuration. Use TypeScript's own checker for type diagnostics. Oxc strips types.
+- `ruxt serve starter` snapshots modules at startup. Restart after code changes. Both commands use 127.0.0.1:3000.
+- `ruxt build starter` exports only explicitly selected static app pages and public assets. Add literal URLs to `staticRoutes` in `ruxt.config.json`. Protected routes and routes with hooks cannot be exported. A homepage is required. Publish only dist. Static hosts cannot execute functions.
+- Existing [template projects](legacy.md) can continue to use the compatibility compiler. Its static pages are exported automatically.

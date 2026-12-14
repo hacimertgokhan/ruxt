@@ -20,11 +20,14 @@ async fn echo(Json(value): Json<Value>) -> Json<Value> {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let router = ruxt::Runtime::load("example")?
-        .router()
+    let router = axum::Router::new()
         .route("/api/echo", post(echo))
         .layer(middleware::from_fn(identify));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
-    axum::serve(listener, router).await?;
+    axum::serve(
+        listener,
+        ruxt::Runtime::load("starter")?.with_native(router),
+    )
+    .await?;
     Ok(())
 }

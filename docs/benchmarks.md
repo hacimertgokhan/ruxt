@@ -1,21 +1,21 @@
 # Runtime benchmarks
 
-The benchmark measures a single call to `Runtime::resolve` on a preloaded copy of the example project. It includes route lookup and allocation of the returned response bytes. Dynamic cases also parse the query and substitute request values.
+Each call to `Runtime::resolve` uses a preloaded project and a parsed URI. The timer includes route lookup, allocation of response bytes and per-request rendering. Script cases create a new QuickJS runtime per request. Oxc compilation happens at project load.
 
-| Request path | Median | p95 |
+| Workload | Median | p95 |
 | --- | ---: | ---: |
-| `/` | 237 ns | 583 ns |
-| `/posts/hello?reader=Alex` | 2,666 ns | 3,864 ns |
-| `/api/posts/hello?reader=Alex` | 2,794 ns | 3,026 ns |
+| Static homepage | 123 ns | 155 ns |
+| Compatibility HTML template | 1.175 µs | 1.294 µs |
+| Compatibility JSON template | 1.570 µs | 1.640 µs |
+| TSX post and JSX layout | 524.035 µs | 577.527 µs |
+| TypeScript API and JS middleware | 390.618 µs | 421.085 µs |
 
-Measured on an Apple M4 running macOS 26.5 with rustc 1.98.0, Cargo's optimized bench profile and the v0.2.0 lockfile. Each route runs 2,000 warmup iterations followed by 31 batches of 10,000 calls on a single thread. Values are the median and nearest-rank 95th percentile of the **batch averages**.
+Local run on Apple M4, macOS 26.5, rustc 1.98.0, optimized bench profile. Each row reports the median and nearest-rank 95th percentile of 31 single-threaded **batch averages**. The compatibility fixture uses batches of 10,000 calls after 2,000 warmups. Script batches use 50 calls after 10 warmups.
 
-These figures exclude filesystem loading, initial URI construction, the HTTP stack, middleware, sockets and TLS. They describe this fixture on one machine. They cannot predict end-to-end request latency or traffic capacity.
-
-## Reproduce
+The measurements exclude network, TLS, HTTP parsing, the Rust firewall, application startup and file loading. They cannot predict end-to-end latency or throughput. Repeat with the same hardware and compiler for comparisons.
 
 ```sh
 cargo bench --locked --bench runtime
 ```
 
-See [the benchmark source](../benches/runtime.rs). Compare runs on the same hardware and compiler with similar background load.
+[Benchmark source](../benches/runtime.rs)
