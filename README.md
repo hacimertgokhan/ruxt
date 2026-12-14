@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://ruxt.hacimertgokhan.com/en/">Website</a> ·
+  <a href="https://ruxt.hacimertgokhan.com/">Website</a> ·
   <a href="docs/guide.md">Routing guide</a> ·
   <a href="examples/native.rs">Rust example</a> ·
   <a href="docs/benchmarks.md">Benchmarks</a>
@@ -99,3 +99,5 @@ cargo bench --locked --bench runtime
 ## License
 
 Copyright 2026 Hacı Mert Gökhan. [Apache-2.0](LICENSE).
+
+See the [release policy](docs/releases.md) and [website source](website/README.md).

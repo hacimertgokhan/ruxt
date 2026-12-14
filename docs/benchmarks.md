@@ -4,11 +4,11 @@ Each call to `Runtime::resolve` uses a preloaded project and a parsed URI. The t
 
 | Workload | Median | p95 |
 | --- | ---: | ---: |
-| Static homepage | 123 ns | 155 ns |
-| Compatibility HTML template | 1.175 µs | 1.294 µs |
-| Compatibility JSON template | 1.570 µs | 1.640 µs |
-| TSX post and JSX layout | 524.035 µs | 577.527 µs |
-| TypeScript API and JS middleware | 390.618 µs | 421.085 µs |
+| Static homepage | 144 ns | 168 ns |
+| Compatibility HTML template | 1.154 µs | 1.245 µs |
+| Compatibility JSON template | 1.261 µs | 1.375 µs |
+| TSX post and JSX layout | 343.500 µs | 385.713 µs |
+| TypeScript API and JS middleware | 260.508 µs | 273.199 µs |
 
 Local run on Apple M4, macOS 26.5, rustc 1.98.0, optimized bench profile. Each row reports the median and nearest-rank 95th percentile of 31 single-threaded **batch averages**. The compatibility fixture uses batches of 10,000 calls after 2,000 warmups. Script batches use 50 calls after 10 warmups.
 

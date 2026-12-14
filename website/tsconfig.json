@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "noEmit": true, "strict": true, "jsx": "preserve", "target": "ES2022",
+    "allowJs": true, "module": "ESNext", "moduleResolution": "Bundler",
+    "allowImportingTsExtensions": true, "lib": ["ES2022"]
+  },
+  "include": ["app"]
+}
