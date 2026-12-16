@@ -1,4 +1,6 @@
+mod live;
 mod platform;
+mod releases;
 mod scaffold;
 use anyhow::{Result, bail};
 use axum::{
@@ -107,7 +109,7 @@ async fn preview(
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    let mut args = std::env::args().skip(1);
+    let mut args = std::env::args().skip(1).peekable();
     let command = args.next().unwrap_or_default();
     if matches!(command.as_str(), "--version" | "-V") {
         println!("ruxt {}", env!("CARGO_PKG_VERSION"));
@@ -115,7 +117,7 @@ async fn main() -> Result<()> {
     }
     if matches!(command.as_str(), "--help" | "-h" | "") {
         println!(
-            "ruxt new <directory> [--ts|--js|--rust|--live|--app] [--git]\nruxt app --help   Desktop, Android and iOS packaging\nruxt dev|serve|build|preview|bundle|routes [project]\n  bundle  Prepare declared JS dependencies\n  routes  List registered paths\n  dev     Preview with live reload\n  serve   Serve static, SSR and API routes\n  build   Export static pages to dist\n  preview Serve the last static build on loopback"
+            "ruxt new <directory> [--ts|--js|--rust|--live|--app] [--git]\nruxt app --help   Desktop, Android and iOS packaging\nruxt dev|serve|build|preview|bundle|routes|check [project]\nruxt build <project> --server <new-release-directory>\nruxt live <project> [--interval-ms 1000] [--no-reload]\nruxt promote <pool> <name>\nruxt blue-green <pool>\nruxt rollback <pool>\n  bundle  Prepare declared JS dependencies\n  routes  List registered paths\n  dev     Preview with live reload\n  serve   Serve static, SSR and API routes\n  build   Export static pages to dist\n  preview Serve the last static build on loopback"
         );
         return Ok(());
     }
@@ -164,7 +166,28 @@ async fn main() -> Result<()> {
         }
         return Ok(());
     }
+    if matches!(
+        command.as_str(),
+        "live" | "blue-green" | "promote" | "rollback" | "check" | "build"
+    ) && matches!(args.peek().map(String::as_str), Some("--help" | "-h"))
+    {
+        println!(
+            "ruxt live <project> [--interval-ms 250..60000] [--no-reload]\nruxt check <project>\nruxt build <project> [--server <new-release-directory>]\nruxt promote <pool> <name>\nruxt blue-green <pool>\nruxt rollback <pool>"
+        );
+        return Ok(());
+    }
+    if command == "live" {
+        let root = args.next().unwrap_or_else(|| ".".to_string());
+        return live::run(root.into(), args.collect()).await;
+    }
     let root = PathBuf::from(args.next().unwrap_or_else(|| ".".into()));
+    if matches!(
+        command.as_str(),
+        "check" | "blue-green" | "promote" | "rollback"
+    ) || (command == "build" && args.len() > 0)
+    {
+        return releases::run(&command, root, args.collect()).await;
+    }
     if args.next().is_some() {
         bail!("run ruxt --help for usage")
     }

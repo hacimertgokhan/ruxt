@@ -11,9 +11,13 @@ use axum::{
 use serde::Deserialize;
 use std::{path::Path, sync::Arc, time::Duration};
 use subtle::ConstantTimeEq;
-#[derive(Deserialize, Default, Clone)]
+#[derive(Deserialize, Default, Clone, PartialEq, Eq)]
 #[serde(default, deny_unknown_fields)]
 struct Policy {
+    #[serde(rename = "agentIndex")]
+    agent_index: bool,
+    #[serde(rename = "checkPaths")]
+    check_paths: Vec<String>,
     deny: Vec<String>,
     protected: Vec<String>,
     #[serde(rename = "staticRoutes")]
@@ -92,6 +96,7 @@ impl Firewall {
             .iter()
             .chain(&policy.protected)
             .chain(&policy.static_routes)
+            .chain(&policy.check_paths)
         {
             ensure!(
                 canonical(path)
@@ -118,6 +123,16 @@ impl Firewall {
     }
     pub(crate) fn hidden(&self, path: &str) -> bool {
         matches(path, &self.policy.deny) || matches(path, &self.policy.protected)
+    }
+    pub(crate) fn agent_index(&self) -> bool {
+        self.policy.agent_index
+    }
+    /// Compare the configured rules, excluding runtime admission state.
+    pub fn same_policy(&self, other: &Self) -> bool {
+        self.policy == other.policy && self.token == other.token
+    }
+    pub fn check_paths(&self) -> &[String] {
+        &self.policy.check_paths
     }
     pub(crate) fn static_routes(&self) -> &[String] {
         &self.policy.static_routes

@@ -84,6 +84,7 @@ for route in routes:
             '<meta property="og:type" content="website">'
             '<meta name="twitter:card" content="summary">')
     if route not in demos:
+        head += '<link rel="alternate" type="application/json" href="/ruxt-pages.json" title="Ruxt pages">'
         head += (
             f'<link rel="alternate" hreflang="x-default" href="{origin}{path}">'
             f'<link rel="alternate" hreflang="en" href="{origin}{path}">'

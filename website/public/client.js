@@ -3,9 +3,30 @@ const dialog = document.querySelector("dialog");
 const search = document.querySelector("#search");
 const query = dialog.querySelector("input");
 const links = Array.from(dialog.querySelectorAll("a"));
+const entries = links.map((link) => ({
+  link,
+  page: link.textContent,
+  url: link.href,
+  label: link.querySelector("strong").textContent,
+  description: link.querySelector("span").textContent,
+  sections: JSON.parse(link.dataset.sections),
+}));
+let selected = 0;
+const matches = () => links.filter((link) => !link.hidden);
+function selectResult(index, scroll) {
+  const items = matches();
+  selected = items.length ? (index + items.length) % items.length : 0;
+  for (const link of links)
+    link.toggleAttribute("data-selected", link === items[selected]);
+  if (scroll) items[selected]?.scrollIntoView({ block: "nearest" });
+}
 search.hidden = false;
 search.onclick = () => {
+  document
+    .querySelectorAll("header details[open]")
+    .forEach((menu) => (menu.open = false));
   dialog.showModal();
+  query.focus();
   query.select();
 };
 document.addEventListener("keydown", (event) => {
@@ -14,24 +35,65 @@ document.addEventListener("keydown", (event) => {
     search.click();
   }
 });
+function fold(value) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replaceAll("ı", "i");
+}
 query.oninput = () => {
-  const value = query.value.toLowerCase().trim();
-  for (const link of links) {
-    link.hidden = !(link.textContent + " " + link.dataset.terms)
-      .toLowerCase()
-      .includes(value);
+  const words = fold(query.value.trim()).split(/\s+/);
+  const includes = (text) => words.every((word) => fold(text).includes(word));
+  for (const { link, page, label, url, description, sections } of entries) {
+    const section = query.value.trim()
+      ? sections.findIndex(([title, code]) =>
+          includes(label + " " + title + " " + code),
+        )
+      : -1;
+    link.hidden = section < 0 && !includes(page);
+    const jump = section >= 0 && !includes(label);
+    link.href = url + (jump ? "#s" + section : "");
+    link.querySelector("span").textContent = jump
+      ? sections[section][0]
+      : description;
   }
-  dialog.querySelector("p").hidden = links.some((link) => !link.hidden);
+  dialog.querySelector("p").hidden = matches().length > 0;
+  dialog.scrollTop = 0;
+  selectResult(0, false);
 };
 query.onkeydown = (e) => {
+  if (e.isComposing) return;
   if (e.key === "Enter") {
     e.preventDefault();
-    links.find((link) => !link.hidden)?.click();
+    matches()[selected]?.click();
+  } else if (["ArrowDown", "ArrowUp"].includes(e.key)) {
+    e.preventDefault();
+    selectResult(selected + (e.key === "ArrowDown" ? 1 : -1), true);
   }
 };
 dialog.onclick = (event) => {
-  if (event.target === dialog) dialog.close();
+  if (event.target === dialog || event.target.closest("a")) dialog.close();
 };
+const anchors = Array.from(
+  document.querySelectorAll(".docs aside:last-child a[href^='#s']"),
+);
+if (anchors.length) {
+  const refresh = () => {
+    const active = anchors
+      .filter(
+        (link) =>
+          document.querySelector(link.hash)?.getBoundingClientRect().top <= 125,
+      )
+      .pop();
+    for (const link of anchors) {
+      if (active === link) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  };
+  window.addEventListener("scroll", refresh, { passive: true });
+  refresh();
+}
 function copy(button, text) {
   button.hidden = false;
   button.title = text;
@@ -237,7 +299,9 @@ if (cli) {
         "rust",
       ].includes(type)
         ? "cd journal && cargo run"
-        : "ruxt dev journal";
+        : type === "app"
+          ? "ruxt app init journal com.example.journal"
+          : "ruxt dev journal";
       copy(copyCli, cli.textContent);
     };
   copy(copyCli, cli.textContent);

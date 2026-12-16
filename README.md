@@ -7,19 +7,52 @@
   <a href="https://github.com/hacimertgokhan/ruxt/blob/main/Cargo.toml"><img alt="Rust edition 2024" src="https://img.shields.io/badge/Rust-2024-151619"></a>
 </p>
 
-<p align="center">
-  <a href="https://ruxt.tech/">Website</a> ·
-  <a href="https://ruxt.tech/docs/">Documentation</a> ·
-  <a href="examples/native.rs">Rust example</a> ·
-  <a href="docs/benchmarks.md">Benchmarks</a>
-</p>
+**Ruxt is a Rust web framework for applications that combine native APIs, server-rendered UI and static delivery.** Mount Axum handlers alongside file-based TSX routes, stream events to the browser, or export public pages for a static host. The same static frontend can run in a Tauri WebView on desktop and mobile.
 
-Build websites in **Rust, TypeScript or JavaScript**. Ruxt uses Axum for HTTP, Oxc for TS and JSX transforms, and QuickJS for server-side components. You can write a whole app without creating an HTML file.
+[Quickstart](https://ruxt.tech/docs/) · [Türkçe belgeler](https://ruxt.tech/tr/docs/) · [Architecture](#how-a-request-runs) · [Deployment](docs/operations.md) · [Release notes](https://github.com/hacimertgokhan/ruxt/releases)
+
+## Build with Ruxt
+
+| Goal | Entry point | What you get |
+| --- | --- | --- |
+| Combine Rust and TSX | [Mixed server](examples/server.rs) | Native Axum routes, JSON handlers and a shared HTTP policy |
+| Stream live data | [Dashboard](examples/live/) | Server-rendered TSX, a browser module and bounded SSE subscriptions |
+| Ship a static frontend | [Field Atlas](https://ruxt.tech/examples/atlas/) · [Tones](https://ruxt.tech/examples/tones/) | HTML, JavaScript and assets that run without a Rust process |
+| Change a running application | [Operations guide](docs/operations.md) | Checked snapshots, a stable listener and one-step rollback |
+| Make pages discoverable | [Agent index](https://ruxt.tech/docs/agents/) | Opt-in JSON and Markdown indexes of explicitly public pages |
+| Compose native views | [Developer kit](https://ruxt.tech/docs/devkit/) | Optional HTML components, in-process requests and readiness probes |
+| Package a client | [Desktop and mobile](docs/apps.md) | Experimental Tauri 2 workflow for desktop, Android and iOS |
+
+## How a request runs
+
+1. Axum applies the project policy to native and file-based routes. The HTTP boundary enforces path, header, payload and concurrency limits.
+2. Native handlers can use typed extractors and application state. Static files come from an in-memory snapshot. For TSX, Oxc transforms the source when Ruxt loads the project. Each request evaluates its imports in a fresh QuickJS runtime.
+3. A page can load a same-origin browser module with `export const client = true`. Rust APIs and event streams stay on the server. Only selected public pages and assets enter the static export.
+
+### Update a running server
+
+```sh
+ruxt check journal
+ruxt build journal --server releases/blue
+ruxt promote releases blue
+ruxt blue-green releases
+```
+
+Leave the server running. After editing the project, use a second terminal.
+
+```sh
+ruxt build journal --server releases/green
+ruxt promote releases green
+# If needed, switch back to the previous checked directory.
+ruxt rollback releases
+```
+
+For trusted projects that should update on save, run `ruxt live journal` instead. Add `--no-reload` to preserve open browser forms. Both modes check candidates before switching. The [operations guide](docs/operations.md) covers the single-process scope, versioned assets and the difference between public and private builds.
 
 ## Install the CLI
 
 ```sh
-npm i -g https://github.com/hacimertgokhan/ruxt/releases/download/v0.6.0/cli-0.6.0.tgz
+npm i -g https://github.com/hacimertgokhan/ruxt/releases/download/v0.7.0/cli-0.7.0.tgz
 ruxt --version
 ```
 
@@ -30,7 +63,7 @@ The [installer guide](installer/README.md) includes bun, pnpm and checksum verif
 Use stable Rust, Cargo and a C compiler. The first build compiles QuickJS. For this repository, install the package named `ruxt-web` directly from GitHub.
 
 ```sh
-cargo install --git https://github.com/hacimertgokhan/ruxt --tag v0.6.0 --locked ruxt-web
+cargo install --git https://github.com/hacimertgokhan/ruxt --tag v0.7.0 --locked ruxt-web
 ruxt new journal --ts
 ruxt dev journal
 ```
@@ -133,7 +166,7 @@ To use Ruxt in an existing Rust application, add the following dependency.
 
 ```toml
 [dependencies]
-ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.6.0" }
+ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.7.0" }
 ```
 
 The CLI servers listen on loopback. Review the [request policy](docs/security.md) before deployment. The embedded engine runs trusted project code. It supports server JSX and compatible JavaScript libraries. React hydration, Node built-ins and native npm extensions are outside this preview.
@@ -142,8 +175,8 @@ The CLI servers listen on loopback. Review the [request policy](docs/security.md
 
 ```sh
 cargo fmt --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo test --locked --all-features
 cargo bench --locked --bench runtime
 ```
 

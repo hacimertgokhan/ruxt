@@ -1,6 +1,6 @@
 {
   "name": "@ruxt-tech/cli",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Ruxt CLI launcher for the official ruxt.tech distribution",
   "license": "Apache-2.0",
   "bin": { "ruxt": "ruxt.cjs" },

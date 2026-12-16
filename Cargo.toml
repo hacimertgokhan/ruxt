@@ -1,15 +1,15 @@
 [package]
 name = "ruxt-web"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2024"
-description = "File-based static sites and server-rendered pages in Rust"
+description = "Rust web framework for Axum APIs, server-rendered TSX, static exports and live deployments"
 repository = "https://github.com/hacimertgokhan/ruxt"
 homepage = "https://ruxt.tech"
 readme = "README.md"
 license = "Apache-2.0"
 keywords = ["web", "ssr", "static-site", "routing", "axum"]
 categories = ["web-programming::http-server", "command-line-utilities"]
-include = ["src/**","starter/**","!starter/dist/**","!starter/.ruxt-*/**","example/**","examples/**","!examples/**/dist/**","!examples/**/.ruxt-*/**","scripts/site_bench.py","tests/**","benches/**","scripts/http_bench.py","docs/**","Cargo.*","README.md","LICENSE","!example/dist/**","!example/.ruxt-*/**","!**/node_modules/**","!**/.env*","!**/*.pem","!**/*.key","!**/.ruxt-packages.json"]
+include = ["src/**","starter/**","!starter/dist/**","!starter/.ruxt-*/**","example/**","examples/**","!examples/**/dist/**","!examples/**/.ruxt-*/**","scripts/site_bench.py","scripts/live_check.py","scripts/switch_check.py","tests/**","benches/**","scripts/http_bench.py","docs/**","Cargo.*","README.md","LICENSE","!example/dist/**","!example/.ruxt-*/**","!**/node_modules/**","!**/.env*","!**/*.pem","!**/*.key","!**/.ruxt-packages.json"]
 
 [lib]
 name = "ruxt"
@@ -21,6 +21,13 @@ path = "src/main.rs"
 [[bench]]
 name = "runtime"
 harness = false
+
+[[example]]
+name = "toolkit"
+required-features = ["components"]
+
+[features]
+components = []
 
 [dependencies]
 anyhow = "1"
@@ -37,6 +44,4 @@ serde_json = "1"
 subtle = "2"
 tempfile = "3"
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "time", "sync"] }
-
-[dev-dependencies]
 tower = { version = "0.5", features = ["util"] }

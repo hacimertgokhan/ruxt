@@ -1,3 +1,4 @@
+import { Explore } from "./explore.tsx";
 import { chapters, repo, version } from "./content.ts";
 export default function Layout({
   path,
@@ -26,55 +27,7 @@ export default function Layout({
               <summary>
                 {tr ? "Keşfet" : "Explore"} <span>⌄</span>
               </summary>
-              <div class="drawer">
-                <div class="wrap">
-                  {[
-                    [
-                      "routing",
-                      tr ? "Dosya rotaları" : "File routing",
-                      "routes",
-                    ],
-                    [
-                      "live",
-                      tr ? "Canlı uygulamalar" : "Live applications",
-                      "pulse",
-                    ],
-                    ["deploy", tr ? "Yayınlama" : "Deployment", "stack"],
-                  ].map(([key, label, shape]) => (
-                    <a href={base + "/docs/" + key + "/"}>
-                      <div class={"artwork " + shape} aria-hidden="true">
-                        <svg
-                          width="180"
-                          height="100"
-                          viewBox="0 0 180 100"
-                          fill="none"
-                          stroke="currentColor"
-                        >
-                          {Array.from({ length: 13 }, (_, i) =>
-                            shape === "routes" ? (
-                              <path
-                                d={`M 0 ${20 + i * 5} H 48 Q 66 ${20 + i * 5} 82 ${46 + i} T 134 ${10 + i * 6} H 180`}
-                              />
-                            ) : shape === "pulse" ? (
-                              <ellipse
-                                cx={54 + i * 6}
-                                cy="50"
-                                rx={14 + i}
-                                ry={18 + 16 * Math.sin(i / 4)}
-                              />
-                            ) : (
-                              <path
-                                d={`M 32 ${30 + i * 3} l58 -22 58 22 -58 22 Z`}
-                              />
-                            ),
-                          )}
-                        </svg>
-                      </div>
-                      {label} ↗
-                    </a>
-                  ))}
-                </div>
-              </div>
+              <Explore tr={tr} />
             </details>
             <a href={base + "/docs/benchmarks/"}>
               {tr ? "Ölçümler" : "Benchmarks"}
@@ -133,15 +86,8 @@ export default function Layout({
                 <path d="M2 7h20M2 17h20" />
               </svg>
             </summary>
-            <div>
-              <a href={base + "/docs/"}>{tr ? "Belgeler" : "Documentation"}</a>
-              <a href={base + "/docs/cli/"}>CLI</a>
-              <a href={base + "/docs/live/"}>
-                {tr ? "Canlı uygulamalar" : "Live applications"}
-              </a>
-              <a href={base + "/docs/benchmarks/"}>
-                {tr ? "Ölçümler" : "Benchmarks"}
-              </a>
+            <div class="mobileExplore">
+              <Explore tr={tr} />
               <a href={repo}>GitHub ↗</a>
             </div>
           </details>
@@ -153,13 +99,18 @@ export default function Layout({
             type="search"
             autofocus
             placeholder={tr ? "Belgelerde ara…" : "Search documentation…"}
-            aria-label="Search"
+            aria-label={tr ? "Ara" : "Search"}
           />
           <button>Esc</button>
         </form>
         {chapters(tr).map(([key, title, desc, ...sections]) => (
           <a
-            data-terms={sections.map((item) => item[0]).join(" ")}
+            data-sections={JSON.stringify(
+              sections.map(([label, , code]) => [
+                label,
+                code?.startsWith("ruxt ") ? code : "",
+              ]),
+            )}
             href={base + "/docs/" + (key ? key + "/" : "")}
           >
             <strong>{title}</strong>
@@ -191,6 +142,9 @@ export default function Layout({
             <b>{tr ? "Başlangıç" : "Get started"}</b>
             <a href={base + "/docs/"}>{tr ? "Kurulum" : "Quickstart"}</a>
             <a href={base + "/docs/cli/"}>CLI</a>
+            <a href={base + "/docs/apps/"}>
+              {tr ? "Masaüstü ve mobil" : "Desktop and mobile"}
+            </a>
             <a href={base + "/docs/deploy/"}>
               {tr ? "Yayınlama" : "Deployment"}
             </a>

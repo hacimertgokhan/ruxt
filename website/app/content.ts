@@ -1,5 +1,5 @@
 export const repo = "https://github.com/hacimertgokhan/ruxt";
-export const version = "0.6.0";
+export const version = "0.7.0";
 export const install = `cargo install --git ${repo} --tag v${version} --locked ruxt-web`;
 export const examples = [
   [
@@ -60,8 +60,8 @@ export function chapters(tr: boolean) {
       [
         t("Verify your environment", "Ortamı kontrol et"),
         t(
-          "Expect ruxt 0.6.0. If the command is missing, reopen the terminal and check the global bin directory of your package manager. For Cargo, include ~/.cargo/bin in PATH.",
-          "ruxt 0.6.0 görmelisin. Komut bulunamazsa terminali yeniden aç ve paket yöneticinin bin dizinini kontrol et. Cargo için ~/.cargo/bin PATH içinde olmalı.",
+          "Expect ruxt 0.7.0. If the command is missing, reopen the terminal and check the global bin directory of your package manager. For Cargo, include ~/.cargo/bin in PATH.",
+          "ruxt 0.7.0 görmelisin. Komut bulunamazsa terminali yeniden aç ve paket yöneticinin bin dizinini kontrol et. Cargo için ~/.cargo/bin PATH içinde olmalı.",
         ),
         "ruxt --version",
       ],
@@ -72,14 +72,6 @@ export function chapters(tr: boolean) {
           "journal klasörünün olmadığı dizinde çalıştır. CLI bir TypeScript projesi ve boş Git deposu oluşturur. Git yoksa --git kullanma. Sunucuyu açık bırak.",
         ),
         "ruxt new journal --ts --git\nruxt dev journal",
-      ],
-      [
-        t("Desktop and mobile preview", "Masaüstü ve mobil önizleme"),
-        t(
-          "Install Tauri CLI 2 and the platform SDKs. Use your own identifier. Devices embed the static export. Host APIs separately. Run ruxt app --help for build options.",
-          "Tauri CLI 2 ve platform SDK’larını kur. Kendine ait bir kimlik kullan. Cihaza statik çıktı paketlenir. API’leri ayrı sunucuda çalıştır. Derleme seçenekleri için ruxt app --help komutunu kullan.",
-        ),
-        "ruxt new notes --app\nruxt app init notes com.example.notes\nruxt app desktop dev notes\nruxt app android init notes\nruxt app ios init notes",
       ],
       [
         t("Find your files", "Dosyaları tanı"),
@@ -128,6 +120,14 @@ export default function Home() {
           "Dinamik sayfa ve API kullandığın için Ctrl+C ile geliştirme sunucusunu durdur ve aşağıdaki komutu çalıştır. Statik çıktı yalnızca belirtilen sayfaları içerir. Önizleme ve geri dönüş için Yayınlama bölümüne bak.",
         ),
         "ruxt routes journal\nruxt serve journal",
+      ],
+      [
+        t("Desktop and mobile preview", "Masaüstü ve mobil önizleme"),
+        t(
+          "Install Tauri CLI 2 and the platform SDKs. Use your own identifier. Devices embed the static export. Host APIs separately. Run ruxt app --help for build options.",
+          "Tauri CLI 2 ve platform SDK’larını kur. Kendine ait bir kimlik kullan. Cihaza statik çıktı paketlenir. API’leri ayrı sunucuda çalıştır. Derleme seçenekleri için ruxt app --help komutunu kullan.",
+        ),
+        "ruxt new notes --app\nruxt app init notes com.example.notes\nruxt app desktop dev notes",
       ],
     ],
     [
@@ -223,6 +223,30 @@ export default function Home() {
           "Statik çıktıyı 4173 portunda dene. Dinamik TS sayfaları ve API için 3000 portunda ruxt serve journal kullan. Önizleme bu işleyicileri çalıştırmaz.",
         ),
         "ruxt build journal\nruxt preview journal",
+      ],
+      [
+        t("Package an app", "Uygulamayı paketle"),
+        t(
+          "Use --app for an offline starter. Run app init once for a static project. Then choose desktop, android or ios and pass extra Tauri options after --.",
+          "Çevrimdışı şablon için --app kullan. Statik projede app init komutunu bir kez çalıştır. Ardından desktop, android veya ios seç. Ek Tauri seçeneklerini -- sonrasına yaz.",
+        ),
+        "ruxt new notes --app\nruxt app init notes com.example.notes\nruxt app --help",
+      ],
+      [
+        t("Watch and validate", "İzle ve doğrula"),
+        t(
+          "Check public routes before deploying. Live mode keeps the last working snapshot when a save fails. Use --no-reload to keep open forms intact.",
+          "Dağıtımdan önce açık rotaları denetle. Live modu, hatalı kayıtta son çalışan sürümü korur. Açık formların yenilenmemesi için --no-reload kullan.",
+        ),
+        "ruxt check journal\nruxt live journal --interval-ms 1000",
+      ],
+      [
+        t("Deploy and roll back", "Yayınla ve geri al"),
+        t(
+          "Prepare a private server directory and select its name. Start one blue-green process. Use promote and rollback in another terminal while it runs.",
+          "Özel sunucu dizinini oluştur ve adını seç. Tek bir blue-green süreci başlat. Çalışırken promote ve rollback komutlarını başka terminalden kullan.",
+        ),
+        "ruxt build journal --server releases/blue\nruxt promote releases blue\nruxt blue-green releases",
       ],
     ],
     [
@@ -346,6 +370,61 @@ window.addEventListener("pagehide", () => feed.close());`,
       ],
     ],
     [
+      "apps",
+      t("Desktop and mobile", "Masaüstü ve mobil"),
+      t(
+        "Package a Ruxt site with Tauri 2. This experimental workflow bundles the static pages and browser assets in a local WebView.",
+        "Ruxt siteni Tauri 2 ile paketle. Bu deneysel özellik, statik sayfaları ve tarayıcı dosyalarını cihazdaki WebView içinde çalıştırır.",
+      ),
+      [
+        t("Install the tools", "Araçları kur"),
+        t(
+          "Start with Ruxt 0.7.0, stable Rust and the system tools for your target. Install the Tauri CLI once. You can also point RUXT_TAURI_CLI to an absolute path for an existing Tauri 2 executable.",
+          "Ruxt 0.7.0, kararlı Rust ve hedef platformun sistem araçlarıyla başla. Tauri CLI’ı bir kez kur. Mevcut bir Tauri 2 çalıştırılabilir dosyasının tam yolunu RUXT_TAURI_CLI ile de belirtebilirsin.",
+        ),
+        "cargo install tauri-cli --version '^2' --locked\ncargo tauri --version\nruxt --version",
+      ],
+      [
+        t("Create an offline notebook", "Çevrimdışı not defteri oluştur"),
+        t(
+          "The starter saves a draft in localStorage. Clearing app data deletes it. For an existing site, skip new and check that ruxt build succeeds. Replace com.example.notes with your own identifier. Initialize src-tauri once.",
+          "Şablon tek taslağı localStorage içinde saklar. Uygulama verilerini silersen taslak da silinir. Mevcut sitende new adımını atla ve ruxt build sonucunu kontrol et. com.example.notes yerine kendi kimliğini yaz. src-tauri dizinini bir kez oluştur.",
+        ),
+        "ruxt new notes --app\nruxt build notes\nruxt app init notes com.example.notes",
+      ],
+      [
+        t("Desktop", "Masaüstü"),
+        t(
+          "Run dev on the target operating system. Edit notes/app/page.tsx and notes/public/client.js. Restart the command to refresh the snapshot. Close the development window before building an installer.",
+          "Hedef işletim sisteminde dev komutunu çalıştır. notes/app/page.tsx ve notes/public/client.js dosyalarını düzenle. Çıktıyı yenilemek için komutu tekrar çalıştır. Kurulum paketi oluşturmadan önce geliştirme penceresini kapat.",
+        ),
+        "ruxt app desktop dev notes\nruxt app desktop build notes",
+      ],
+      [
+        "Android",
+        t(
+          "Install the Android SDK, NDK and JDK. Set ANDROID_HOME and NDK_HOME. Initialize the Android project once, then select an emulator or device. The last command produces a debug APK for testing.",
+          "Android SDK, NDK ve JDK’yı kur. ANDROID_HOME ve NDK_HOME değerlerini ayarla. Android projesini bir kez oluştur, ardından emülatör veya cihaz seç. Son komut test için bir debug APK üretir.",
+        ),
+        "ruxt app android init notes\nruxt app android dev notes\nruxt app android build notes -- --debug --apk",
+      ],
+      [
+        "iOS",
+        t(
+          "Use macOS with Xcode. Initialize once, then choose a simulator or device. Configure your Apple development team and signing settings before distribution. Mobile setup may install additional tools and Rust targets.",
+          "Xcode yüklü bir Mac kullan. Projeyi bir kez oluştur ve simülatör veya cihaz seç. Dağıtımdan önce Apple geliştirici ekibini ve imzalama ayarlarını yapılandır. Mobil kurulum ek araçlar ve Rust hedefleri yükleyebilir.",
+        ),
+        "ruxt app ios init notes\nruxt app ios dev notes\nruxt app ios build notes",
+      ],
+      [
+        t("What ships on the device?", "Cihaza hangi dosyalar gider?"),
+        t(
+          "Each platform command rebuilds dist. Only public files and exported HTML go into the frontend. Host SSR, APIs and streams separately. Allow your HTTPS API origin in the Tauri content security policy. Keep secrets and authorization checks on the server.",
+          "Her platform komutu dist dizinini yeniden üretir. Arayüze yalnızca herkese açık dosyalar ve dışa aktarılan HTML girer. SSR, API ve olay akışlarını ayrı sunucuda çalıştır. Tauri içerik güvenliği politikasında HTTPS API adresine izin ver. Gizli anahtarları ve yetki kontrollerini sunucuda tut.",
+        ),
+      ],
+    ],
+    [
       "api",
       t("API routes", "API rotaları"),
       t(
@@ -389,6 +468,13 @@ export function GET({ params }: Input) {
         `url=http://127.0.0.1:3000/api/posts/first-post
 curl -i "$url" -H 'Content-Type: application/json' -d '{"title":"Hello"}'
 curl -i "$url" -H 'Content-Type: application/json' -d '{}'`,
+      ],
+      [
+        t("Request errors", "İstek hataları"),
+        t(
+          "Check the status before debugging the handler. Malformed JSON returns 400, a body over 1 MiB returns 413 and an unsupported media type or Content-Encoding returns 415. Send uncompressed application/json.",
+          "İşleyicide hata aramadan önce durum koduna bak. Geçersiz JSON için 400, 1 MiB üzerindeki gövde için 413, desteklenmeyen içerik türü veya Content-Encoding için 415 döner. Sıkıştırılmamış application/json gönder.",
+        ),
       ],
     ],
     [
@@ -435,6 +521,78 @@ export default function Home() {
       ],
     ],
     [
+      "devkit",
+      t("Components and testing", "Bileşenler ve testler"),
+      t(
+        "Compose accessible HTML in Rust and test Axum routes without starting a network server.",
+        "Rust ile erişilebilir HTML oluştur ve ağ sunucusu başlatmadan Axum rotalarını test et.",
+      ),
+      [
+        t("Enable components", "Bileşenleri etkinleştir"),
+        t(
+          "Add the components feature to the existing Ruxt dependency in Cargo.toml. The devkit module is available by default.",
+          "Cargo.toml dosyandaki Ruxt bağımlılığına components özelliğini ekle. devkit modülü varsayılan olarak kullanılabilir.",
+        ),
+        '[dependencies.ruxt]\npackage = "ruxt-web"\ngit = "https://github.com/hacimertgokhan/ruxt"\ntag = "v0.7.0"\nfeatures = ["components"]',
+      ],
+      [
+        t("Compose a view", "Görünüm oluştur"),
+        t(
+          "The navigation, status, disclosure and table helpers return regular ui::Element values. Style the ruxt-nav, ruxt-status, ruxt-disclosure and ruxt-table classes with your own CSS.",
+          "navigation, status, disclosure ve table işlevleri ui::Element döndürür. ruxt-nav, ruxt-status, ruxt-disclosure ve ruxt-table sınıflarını CSS ile biçimlendir.",
+        ),
+        'use ruxt::{components::*, ui};\nlet menu = navigation("Main", &[("/", "Home")], "/");\nlet panel = disclosure("Details", status("Ready"));\nlet view = ui::main().child(menu).child(panel);',
+      ],
+      [
+        t("Check endpoints", "Uç noktaları denetle"),
+        t(
+          "devkit::get returns the response. devkit::check requires nonempty HTTP 200 responses within five seconds and up to 8 MiB per path. Choose public GET endpoints without side effects. Skip event streams.",
+          "devkit::get yanıtı döndürür. devkit::check her yolda beş saniye içinde en fazla 8 MiB boyutunda, dolu bir HTTP 200 yanıtı bekler. Yan etkisi olmayan açık GET yollarını seç. Olay akışlarını ekleme.",
+        ),
+        'let app = ruxt::Runtime::load("journal")?.router();\nruxt::devkit::check(&app, &["/", "/api/posts/hello"]).await?;',
+      ],
+      [
+        t("CLI preflight", "CLI ön kontrolü"),
+        t(
+          "Add checkPaths to ruxt.config.json for dynamic pages and APIs. The homepage and staticRoutes are always checked.",
+          "Dinamik sayfalar ve API için ruxt.config.json dosyasına checkPaths ekle. Ana sayfa ve staticRoutes her zaman denetlenir.",
+        ),
+        "ruxt check journal",
+      ],
+    ],
+    [
+      "agents",
+      t("Agent discovery", "Agent erişimi"),
+      t(
+        "Let tools discover public pages, titles and languages without running client JavaScript.",
+        "Araçların istemci JavaScript’i çalıştırmadan herkese açık sayfaları, başlıkları ve dilleri bulmasını sağla.",
+      ),
+      [
+        t("Enable the index", "Dizini aç"),
+        t(
+          "Add agentIndex to ruxt.config.json. Only list literal public app pages in staticRoutes. Middleware, protected routes and dynamic patterns are excluded by rejecting invalid builds.",
+          "ruxt.config.json içinde agentIndex seçeneğini aç. staticRoutes listesine yalnızca herkese açık, sabit uygulama sayfalarını yaz. Ara katmanlı, korumalı veya dinamik yollar derlemeyi durdurur.",
+        ),
+        '{\n  "agentIndex": true,\n  "staticRoutes": ["/"]\n}',
+      ],
+      [
+        t("Read the manifest", "Dizini oku"),
+        t(
+          "Use GET /ruxt-pages.json for versioned JSON or /llms.txt for a Markdown list. Resolve paths against the site origin. Both files are available in serve and the static export. This directory is public.",
+          "Sürümlü JSON için /ruxt-pages.json, Markdown listesi için /llms.txt iste. Yolları sitenin kök adresine göre çöz. İki dosya da serve modunda ve statik çıktıda herkese açıktır.",
+        ),
+        "ruxt build journal\ncat journal/dist/llms.txt\ncat journal/dist/ruxt-pages.json",
+      ],
+      [
+        t("Design for navigation", "Gezinmeyi kolaylaştır"),
+        t(
+          "Export title and lang on each page. Use headings, labelled controls and real links. An index helps discovery but cannot grant access or guarantee that a particular crawler will use it.",
+          "Her sayfada title ve lang dışa aktar. Başlıklar, etiketli kontroller ve gerçek bağlantılar kullan. Dizin keşfi kolaylaştırır. Erişim izni vermez ve her tarayıcının onu kullanacağını garanti etmez.",
+        ),
+        'export const title = "Journal";\nexport const lang = "en";\nexport default function Page() {\n  return <main><h1>Journal</h1><a href="/about">About</a></main>;\n}',
+      ],
+    ],
+    [
       "security",
       t("Middleware & security", "Ara katman ve güvenlik"),
       t(
@@ -460,6 +618,28 @@ export default function Home() {
     return { status: 405, body: { error: "Method not allowed" } };
   }
 }`,
+      ],
+      [
+        t("JSON limits in v0.6", "v0.6 JSON sınırları"),
+        t(
+          "Before Rust or JavaScript handlers run, the HTTP layer rejects duplicate object keys, trailing data, nesting beyond 64 levels and more than 32,768 values. It allows 10 seconds to read a body. Direct Rust calls to resolve and dispatch skip HTTP checks.",
+          "HTTP katmanı, Rust veya JavaScript işleyicileri çalışmadan önce yinelenen anahtarları, JSON sonrasındaki ek verileri, 64 düzeyi veya 32.768 değeri aşan gövdeleri reddeder. Gövdeyi okumak için 10 saniye tanır. Doğrudan resolve ve dispatch çağrıları HTTP kontrollerinden geçmez.",
+        ),
+      ],
+      [
+        t("Runtime isolation", "Çalışma zamanı yalıtımı"),
+        t(
+          "Each request gets a fresh QuickJS runtime with a 32 MiB engine limit and a cooperative 500 ms interrupt budget. Only imported modules load from the shared source snapshot. Run trusted projects only. Each runtime has eight render slots. The firewall admits up to 32 concurrent requests.",
+          "Her istek için 32 MiB motor sınırı ve 500 ms kesme bütçesi olan yeni bir QuickJS ortamı açılır. Ortak kaynaklardan yalnızca içe aktarılan modüller yüklenir. Sadece güvendiğin projeleri çalıştır. Her Ruxt çalışma ortamında sekiz işleme yuvası bulunur. Güvenlik katmanı aynı anda en fazla 32 istek kabul eder.",
+        ),
+      ],
+      [
+        t("Audit dependencies", "Bağımlılıkları denetle"),
+        t(
+          "Install cargo-audit and check your Rust lockfile. For a Tauri project, also run the final command in the app root. This checks published advisories. Review native capabilities and application code separately.",
+          "cargo-audit aracını kur ve Rust kilit dosyanı denetle. Tauri kullanıyorsan son komutu da uygulama kökünde çalıştır. Tarama yayımlanmış güvenlik duyurularını kapsar. Yerel izinleri ve uygulama kodunu ayrıca incele.",
+        ),
+        "cargo install cargo-audit --locked\ncargo audit --deny warnings\ncargo audit --file src-tauri/Cargo.lock",
       ],
     ],
     [
@@ -500,6 +680,54 @@ export default function Home() {
           "Statik sunucuda yalnızca journal/dist dizinini yeni sürüm olarak yükle. Önceki sürümü sakla. Canlı yanıtı önizlemeyle karşılaştır. Hata varsa yayın geçmişinden önceki sürümü etkinleştir.",
         ),
         "curl -fsS https://example.com/ | diff journal/dist/index.html -",
+      ],
+    ],
+    [
+      "operations",
+      t("Blue-green and live reload", "Blue-green ve canlı yenileme"),
+      t(
+        "Switch between checked server releases on one listener, or watch a trusted project for changes.",
+        "Tek dinleyicide doğrulanmış sunucu sürümleri arasında geçiş yap veya güvendiğin bir projedeki değişiklikleri izle.",
+      ),
+      [
+        t("Live reload without a build", "Derlemeden canlı yenileme"),
+        t(
+          "Start this instead of dev or serve on port 3000. Ruxt watches project files, validates a new snapshot and reloads visible browser tabs. Invalid edits leave the last working snapshot active. Restart after policy changes.",
+          "3000 portunda dev veya serve yerine çalıştır. Ruxt proje dosyalarını izler, yeni kopyayı doğrular ve görünür tarayıcı sekmelerini yeniler. Hatalı kayıtta çalışan sürüm korunur. Politika değişince yeniden başlat.",
+        ),
+        "ruxt live journal --interval-ms 1000",
+      ],
+      [
+        t("Protect ongoing edits", "Form verilerini koru"),
+        t(
+          "Use --no-reload for forms. Open tabs stay on the current page and new requests use the update. The scan interval accepts 250 to 60000 milliseconds. Rust binary changes still require recompilation.",
+          "Formlar için --no-reload kullan. Açık sekme yenilenmez, yeni istekler güncel sürümü kullanır. Tarama aralığı 250 ile 60000 milisaniye arasında olabilir. Rust ikili dosyası değişirse yeniden derleme gerekir.",
+        ),
+        "ruxt live journal --no-reload",
+      ],
+      [
+        t("Prepare the blue release", "İlk sürümü hazırla"),
+        t(
+          "Server builds include trusted source, client assets, configuration and bundled packages. Keep the release pool private and use a new directory per release. Static hosts should receive only the output of ruxt build journal.",
+          "Sunucu çıktısı kaynak kodu, istemci dosyalarını, yapılandırmayı ve paketleri içerir. Sürümleri herkese kapalı tut ve her sürüm için yeni dizin kullan. Statik sunucuya yalnızca ruxt build journal çıktısını ver.",
+        ),
+        "ruxt build journal --server releases/blue\nruxt promote releases blue\nruxt blue-green releases",
+      ],
+      [
+        t("Promote green", "Yeni sürüme geç"),
+        t(
+          "Keep the server running. Edit journal and use another terminal. The server checks the new snapshot again before switching. Wait for the Active release log and verify a request. In-flight handlers retain the previous router.",
+          "Sunucuyu çalışır bırak. journal dosyalarını düzenle ve ikinci terminalden devam et. Sunucu geçişten önce yeni kopyayı tekrar doğrular. Active release kaydını bekle ve bir istekle doğrula. Devam eden işleyiciler önceki yönlendiricide tamamlanır.",
+        ),
+        "ruxt build journal --server releases/green\nruxt promote releases green",
+      ],
+      [
+        t("Rollback and limits", "Geri alma ve sınırlar"),
+        t(
+          "Keep the previous directory intact. Use versioned asset URLs and retain files needed by open tabs. This switches one process. Binary upgrades, machine failures, database migrations and multiple replicas need a separate deployment strategy.",
+          "Önceki dizini koru. Sürümlü dosya adresleri kullan ve açık sekmelerin ihtiyaç duyduğu dosyaları sakla. Bu geçiş tek süreç içindir. İkili dosya güncellemeleri, makine arızaları, veritabanı geçişleri ve çoklu sunucular ayrı planlama gerektirir.",
+        ),
+        "ruxt rollback releases",
       ],
     ],
     [

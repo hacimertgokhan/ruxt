@@ -25,6 +25,7 @@ enum View {
 /// Immutable snapshot of a project. Reuse it across requests.
 pub struct Runtime {
     site: Site,
+    reload: Option<String>,
     workers: Arc<tokio::sync::Semaphore>,
     firewall: crate::Firewall,
     scripts: crate::script::Scripts,
@@ -105,6 +106,7 @@ impl Runtime {
         let site = Site::from_root(root)?;
         let mut app = Self {
             site,
+            reload: None,
             workers: Arc::new(tokio::sync::Semaphore::new(8)),
             firewall: crate::Firewall::load(root)?,
             routes: matchit::Router::new(),
@@ -158,7 +160,39 @@ impl Runtime {
                 || app.sources.contains_key("/"),
             "a static or server index.html is required"
         );
+        if app.firewall.agent_index() {
+            let mut seen = std::collections::HashSet::new();
+            for url in app.firewall.static_routes() {
+                ensure!(
+                    app.scripts.exportable.contains(url)
+                        && !app.firewall.hidden(url)
+                        && seen.insert(url),
+                    "invalid agent page {url}"
+                );
+            }
+            for (url, data) in
+                crate::discovery::generate(&app, app.firewall.static_routes().iter())?
+            {
+                ensure!(
+                    !app.firewall.hidden(url)
+                        && app.routes.at(url).is_err()
+                        && app.site.lookup(url).is_none(),
+                    "agent index conflicts with {url}"
+                );
+                app.site.route(url.into(), &url[1..])?;
+                app.site.files.insert(url[1..].into(), data);
+            }
+        }
         Ok(app)
+    }
+    /// Configured public probes plus the homepage and static pages.
+    pub fn check_paths(&self) -> Vec<String> {
+        let mut paths = vec!["/".to_owned()];
+        paths.extend_from_slice(self.firewall.static_routes());
+        paths.extend_from_slice(self.firewall.check_paths());
+        paths.sort();
+        paths.dedup();
+        paths
     }
     fn collect(&mut self, dir: &Path, prefix: &str, api: bool, layout: &str) -> Result<()> {
         ensure!(dir.symlink_metadata()?.is_dir(), "expected a directory");
@@ -396,6 +430,32 @@ impl Runtime {
             }
         }
     }
+    pub fn firewall(&self) -> &crate::Firewall {
+        &self.firewall
+    }
+    /// Opt in to the same-origin browser reload client for a watched snapshot.
+    pub fn live_router(mut self, revision: u64) -> Result<Router> {
+        use axum::routing::get;
+        ensure!(
+            !self.site.uses_route_prefix("/__ruxt"),
+            "reserved live prefix"
+        );
+        let revision = format!("{revision:016x}");
+        self.reload = Some(revision.clone());
+        Ok(self.with_native(
+            Router::new()
+                .route("/__ruxt/revision", get(move || async move { revision }))
+                .route(
+                    "/__ruxt/reload.js",
+                    get(|| async {
+                        (
+                            [(header::CONTENT_TYPE, "text/javascript; charset=utf-8")],
+                            include_str!("reload.js"),
+                        )
+                    }),
+                ),
+        ))
+    }
     /// Return a router with the project firewall already applied.
     pub fn router(self) -> Router {
         self.with_native(Router::new())
@@ -421,7 +481,21 @@ async fn serve(
     };
     let result = tokio::task::spawn_blocking(move || {
         let _guard = permit;
-        app.dispatch(&uri, method.as_str(), &body)
+        let (status, name, mut bytes) = app.dispatch(&uri, method.as_str(), &body)?;
+        if let Some(revision) = &app.reload
+            && name.ends_with(".html")
+            && status == StatusCode::OK
+        {
+            let script = format!(
+                r#"<script defer src="/__ruxt/reload.js" data-revision="{revision}"></script>"#
+            );
+            let pos = bytes
+                .windows(7)
+                .rposition(|s| s.eq_ignore_ascii_case(b"</body>"))
+                .unwrap_or(bytes.len());
+            bytes.splice(pos..pos, script.bytes());
+        }
+        Ok::<_, anyhow::Error>((status, name, bytes))
     })
     .await;
     let (status, name, data) = match result {

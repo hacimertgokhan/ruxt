@@ -26,7 +26,8 @@ function Code({ code }: { code: string }) {
   );
 }
 function Installer({ tr }: { tr: boolean }) {
-  const target = repo + "/releases/download/v" + version + "/cli-" + version + ".tgz";
+  const target =
+    repo + "/releases/download/v" + version + "/cli-" + version + ".tgz";
   const choices = [
     ["npm", "npm i -g " + target],
     ["bun", "bun add -g " + target],
@@ -70,8 +71,8 @@ export function Home({ tr }: { tr: boolean }) {
           </h1>
           <p>
             {tr
-              ? "Rust, TypeScript veya JavaScript ile sayfalar, API’ler ve canlı paneller geliştir. Tek projeden yayınla."
-              : "Build pages, APIs and live dashboards in Rust, TypeScript or JavaScript. Ship them from one project."}
+              ? "Rust, TypeScript ve JavaScript ile sayfalar, API’ler ve canlı paneller geliştir. Statik arayüzünü masaüstü ve mobil için paketle."
+              : "Build pages, APIs and live dashboards in Rust, TypeScript or JavaScript. Package your static frontend for desktop and mobile."}
           </p>
           <div class="buttons">
             <a class="primary" href="#install">
@@ -173,6 +174,7 @@ export function Home({ tr }: { tr: boolean }) {
                   ["JavaScript", "js"],
                   ["Rust", "rust"],
                   ["Live", "live"],
+                  ["App", "app"],
                 ].map(([label, key]) => (
                   <button
                     data-template={key}
@@ -347,13 +349,18 @@ export function Docs({ id, tr }: { id: string; tr: boolean }) {
   const index = (
     <nav>
       {list.map(([key, label]) => (
-        <a
-          aria-current={id === key ? "page" : undefined}
-          class={id === key ? "active" : ""}
-          href={url(key)}
-        >
-          {label}
-        </a>
+        <>
+          {key === "" && <b>{tr ? "Başlangıç" : "Get started"}</b>}
+          {key === "routing" && <b>{tr ? "Geliştirme" : "Development"}</b>}
+          {key === "security" && <b>{tr ? "Yayın" : "Production"}</b>}
+          <a
+            aria-current={id === key ? "page" : undefined}
+            class={id === key ? "active" : ""}
+            href={url(key)}
+          >
+            {label}
+          </a>
+        </>
       ))}
     </nav>
   );
@@ -378,6 +385,19 @@ export function Docs({ id, tr }: { id: string; tr: boolean }) {
         </small>
         <h1>{name}</h1>
         <p>{desc}</p>
+        {id === "apps" && (
+          <div class="appGuide">
+            <img src="/targets.svg" width="400" height="160" alt="" />
+            <div>
+              <strong>{tr ? "Hedef platform" : "Choose your platform"}</strong>
+              {parts.slice(2, 5).map(([label], n) => (
+                <a href={"#s" + (n + 2)}>
+                  {label} <span>↓</span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
         {parts.map(([title, text, code], j) => (
           <section id={"s" + j}>
             <h2>
@@ -388,6 +408,32 @@ export function Docs({ id, tr }: { id: string; tr: boolean }) {
               <Installer tr={tr} />
             ) : (
               code && <Code code={code} />
+            )}
+            {id === "cli" && j === 6 && (
+              <a class="link" href={url("operations")}>
+                {tr ? "Sürüm geçiş rehberi" : "Release switching guide"} →
+              </a>
+            )}
+            {id === "agents" && j === 1 && (
+              <div class="exampleLinks">
+                <a href="/llms.txt">llms.txt</a>
+                <a href="/ruxt-pages.json">ruxt-pages.json</a>
+              </div>
+            )}
+            {id === "apps" && j === 0 && (
+              <a class="link" href="https://v2.tauri.app/start/prerequisites/">
+                {tr
+                  ? "Tauri sistem gereksinimleri"
+                  : "Tauri system requirements"}{" "}
+                ↗
+              </a>
+            )}
+            {((id === "" && title.includes(tr ? "mobil" : "mobile")) ||
+              (id === "cli" && j === 4)) && (
+              <a class="link" href={url("apps")}>
+                {tr ? "Uygulama paketleme rehberi" : "Desktop and mobile guide"}{" "}
+                →
+              </a>
             )}
             {id === "examples" && (j === 1 || j === 3) && (
               <div class="exampleLinks">

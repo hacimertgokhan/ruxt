@@ -1,4 +1,8 @@
 //! Ruxt's static compiler and route table. Only declared files enter the table.
+#[cfg(feature = "components")]
+pub mod components;
+pub mod devkit;
+mod discovery;
 mod events;
 pub use events::EventHub;
 mod firewall;

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160" fill="none">
+  <defs>
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="9" height="9">
+      <circle cx="4" cy="4" r="1" fill="#7396ff" opacity=".58"/>
+    </pattern>
+    <pattern id="pixels" patternUnits="userSpaceOnUse" width="4" height="4">
+      <circle cx="2" cy="2" r="1.6" fill="#fff"/>
+    </pattern>
+    <linearGradient id="screen" x2=".8" y2="1">
+      <stop stop-color="#537fff"/><stop offset="1" stop-color="#1331ca"/>
+    </linearGradient>
+    <path id="mark" d="M1 28 15 3h9L10 28zm13 0 8-14 9 14h-8l-1-3-2 3z"/>
+  </defs>
+  <rect width="400" height="160" fill="url(#grid)"/>
+  <g stroke-linejoin="round" stroke-width="1.6" stroke="#b8caff">
+    <rect x="98" y="18" width="183" height="116" rx="8" fill="#0d174d"/>
+    <rect x="105" y="25" width="169" height="101" rx="3" fill="url(#screen)" stroke="none"/>
+    <path d="M81 134h217l-5 6H86z" fill="#7395ff"/>
+    <path d="M176 134h28" stroke="#18246a"/>
+    <rect x="255" y="48" width="55" height="98" rx="9" fill="#101b53"/>
+    <rect x="259" y="52" width="47" height="90" rx="6" fill="url(#screen)" stroke="none"/>
+    <path d="M275 56h14m-15 82h17" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(155 42) scale(2.1)"><use href="#mark" fill="url(#pixels)"/></g>
+  <use href="#mark" fill="#fff" transform="translate(270 85) scale(.78)"/>
+</svg>

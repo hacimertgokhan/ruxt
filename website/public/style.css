@@ -762,51 +762,6 @@ dialog a span {
   top: -2px;
   color: #aeb4d6;
 }
-.explore[open] summary {
-  color: #fff;
-}
-.drawer {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  padding: 24px 0;
-  background: #0b0b14;
-  border-block: 1px solid var(--line);
-  box-shadow: 0 22px 54px #0008;
-}
-.drawer .wrap {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
-}
-.drawer a {
-  font-size: 17px;
-}
-.artwork {
-  background: radial-gradient(ellipse at center, #192d7d, #10132a);
-  color: #97b1ff;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  overflow: hidden;
-  margin-bottom: 12px;
-  padding: 14px 0;
-}
-.artwork svg {
-  transition: transform 0.4s ease;
-}
-.drawer a:hover svg {
-  transform: scale(1.14);
-}
-.pulse {
-  background: radial-gradient(ellipse, #412475, #18122a);
-  color: #c2a6ff;
-}
-.stack {
-  background: radial-gradient(ellipse, #11474b, #0c1a26);
-  color: #89deda;
-}
 .template,
 .command,
 .hint,
@@ -951,21 +906,6 @@ dialog a span {
   }
   .meter output {
     font-size: 11px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .explore[open] .drawer {
-    animation: enter 0.36s ease-out both;
-  }
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: translateY(-8px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
   }
 }
 .launchpad {
@@ -1305,17 +1245,6 @@ header .bar {
 .toplinks a:hover,
 summary:hover,
 #theme:hover {
-  color: var(--ink);
-}
-.explore .drawer {
-  left: 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  top: 43px;
-  animation: none !important;
-  background: var(--page);
-}
-.explore .drawer .wrap {
   color: var(--ink);
 }
 #search {
@@ -1822,9 +1751,6 @@ body:not(:has(.home)) .margins {
     position: static;
     transform: none;
   }
-  .toplinks .explore {
-    display: none;
-  }
   .poster {
     grid-template-columns: 42% 58%;
   }
@@ -2240,4 +2166,224 @@ body:not(:has(.home)) .margins {
 .buildStats :is(th, td):not(:first-child) {
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+.explore[open] summary {
+  color: var(--ink);
+}
+.explore > .explorer {
+  position: absolute;
+  left: 50%;
+  top: 43px;
+  width: 100vw;
+  transform: translateX(-50%);
+  max-height: calc(100dvh - 66px);
+  overflow-y: auto;
+  background: var(--page);
+  border-block: 1px solid var(--line);
+  box-shadow: 0 28px 48px #0003;
+}
+.explorer .exploreGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.28fr;
+  gap: 4%;
+  padding: 32px 0;
+  color: var(--ink);
+  text-align: left;
+}
+.exploreGroup strong,
+.docs nav b {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  margin: 0 0 10px 10px;
+}
+.exploreGroup a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 10px;
+  font-size: 17px;
+  border-radius: 6px;
+}
+.exploreGroup a svg {
+  color: var(--blue);
+  flex: none;
+}
+.exploreGroup a:hover,
+.exploreGroup a:focus-visible {
+  background: var(--raised);
+}
+.explorer .featureApp {
+  display: block;
+  padding: 0;
+  color: var(--ink);
+}
+.featureApp img,
+.appGuide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #101e5a;
+  border-radius: 9px;
+}
+.featureApp strong {
+  display: flex;
+  justify-content: space-between;
+  margin: 12px 0 4px;
+  font-size: 19px;
+  font-weight: 500;
+}
+.featureApp:hover strong,
+.featureApp strong span {
+  color: var(--blue);
+}
+.featureApp > span {
+  color: var(--copy);
+  font-size: 15px;
+}
+.exploreFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+  padding: 17px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--copy);
+}
+.exploreFoot a:last-child {
+  margin-left: auto;
+  color: var(--blue);
+}
+.mobileMenu > .mobileExplore {
+  max-height: calc(100dvh - 66px);
+  overflow: auto;
+  padding: 0 20px 12px;
+}
+.mobileExplore .wrap {
+  width: 100%;
+}
+.mobileExplore .exploreGrid {
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  padding: 18px 0;
+}
+.mobileExplore .featureApp {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  column-gap: 14px;
+  align-items: center;
+}
+.mobileExplore .featureApp img {
+  grid-row: span 2;
+}
+.mobileExplore .featureApp strong {
+  font-size: 16px;
+  margin: 0;
+}
+.mobileExplore .featureApp > span {
+  font-size: 14px;
+}
+.mobileExplore .exploreFoot {
+  gap: 12px;
+  padding: 14px 0;
+  font-size: 14px;
+}
+.mobileExplore .exploreFoot a,
+.mobileExplore > a {
+  padding: 4px 0;
+}
+.mobileExplore .exploreGroup a {
+  gap: 7px;
+  padding: 10px 0;
+  font-size: 15px;
+}
+.mobileExplore .exploreGroup strong {
+  margin-left: 0;
+}
+.docs nav b {
+  margin-top: 20px;
+  font-size: 13px;
+}
+.docs nav .active {
+  box-shadow: inset 2px 0 var(--blue);
+}
+.docs aside a[aria-current="location"] {
+  color: var(--blue);
+  background: var(--raised);
+}
+.appGuide {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: center;
+  gap: 5%;
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.appGuide strong {
+  font-size: 15px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.appGuide a {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 9px;
+}
+.appGuide span {
+  color: var(--blue);
+}
+dialog a[data-selected] {
+  background: var(--raised);
+}
+dialog form {
+  z-index: 1;
+}
+dialog a {
+  scroll-margin-top: 70px;
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .appGuide {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .mobileExplore .exploreGroup a {
+    font-size: 14px;
+  }
+}
+@media (max-width: 390px) {
+  .mobileExplore .exploreGroup svg {
+    display: none;
+  }
+  .mobileExplore .exploreFoot a:last-child {
+    margin: 0;
+  }
+}
+/* Keep theme changes legible while foreground and surface colors switch. */
+a {
+  transition: none;
+}
+a:hover {
+  transition:
+    color 0.14s,
+    background 0.14s;
+}
+.template {
+  flex-wrap: wrap;
+  column-gap: clamp(8px, 1.5vw, 22px);
+  row-gap: 0;
+}
+@media (min-width: 851px) and (max-width: 1000px) {
+  .locale summary span {
+    display: none;
+  }
 }

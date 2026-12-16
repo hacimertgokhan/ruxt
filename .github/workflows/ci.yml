@@ -16,11 +16,13 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
       - run: cargo +stable fmt --check
-      - run: cargo +stable clippy --locked --all-targets -- -D warnings
-      - run: cargo +stable test --locked
+      - run: cargo +stable clippy --locked --all-features --all-targets -- -D warnings
+      - run: cargo +stable test --locked --all-features
       - run: cargo +stable package --locked --no-verify
       - run: cargo +stable bench --locked --bench runtime
       - run: cargo +stable run --locked -- build starter
+      - run: python3 scripts/switch_check.py
+      - run: python3 scripts/live_check.py
       - run: python3 scripts/site_bench.py --check
       - run: python3 website/build.py
       - name: Verify the static preview
