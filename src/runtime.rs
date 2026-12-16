@@ -25,6 +25,7 @@ enum View {
 /// Immutable snapshot of a project. Reuse it across requests.
 pub struct Runtime {
     site: Site,
+    workers: Arc<tokio::sync::Semaphore>,
     firewall: crate::Firewall,
     scripts: crate::script::Scripts,
     routes: matchit::Router<View>,
@@ -104,6 +105,7 @@ impl Runtime {
         let site = Site::from_root(root)?;
         let mut app = Self {
             site,
+            workers: Arc::new(tokio::sync::Semaphore::new(8)),
             firewall: crate::Firewall::load(root)?,
             routes: matchit::Router::new(),
             scripts: Default::default(),
@@ -261,6 +263,15 @@ impl Runtime {
                     && !self.site.files.contains_key(&key),
                 "conflicting output {key}"
             );
+            for alias in [
+                format!("/{key}"),
+                format!("/{}", key.trim_end_matches(".html")),
+            ] {
+                ensure!(
+                    !self.firewall.hidden(&alias) && self.site.lookup(&alias).is_none(),
+                    "conflicting export alias {alias}"
+                );
+            }
             self.site.files.insert(key, bytes);
         }
         ensure!(
@@ -289,6 +300,16 @@ impl Runtime {
         } else {
             path.strip_suffix('/').unwrap_or(path)
         };
+        if !matches!(
+            method,
+            "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE" | "OPTIONS"
+        ) {
+            return Ok((
+                StatusCode::METHOD_NOT_ALLOWED,
+                "error.txt".into(),
+                Vec::new(),
+            ));
+        }
         let method = if method == "HEAD" { "GET" } else { method };
         let error =
             |status: StatusCode| Ok((status, "error.txt".into(), status.to_string().into_bytes()));
@@ -395,8 +416,7 @@ async fn serve(
     method: axum::http::Method,
     body: axum::body::Bytes,
 ) -> Response {
-    static PERMITS: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(8);
-    let Ok(permit) = PERMITS.try_acquire() else {
+    let Ok(permit) = app.workers.clone().try_acquire_owned() else {
         return StatusCode::SERVICE_UNAVAILABLE.into_response();
     };
     let result = tokio::task::spawn_blocking(move || {

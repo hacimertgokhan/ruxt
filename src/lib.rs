@@ -3,6 +3,7 @@ mod events;
 pub use events::EventHub;
 mod firewall;
 pub mod packages;
+mod payload;
 pub use firewall::Firewall;
 mod runtime;
 mod script;

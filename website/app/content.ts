@@ -1,5 +1,5 @@
 export const repo = "https://github.com/hacimertgokhan/ruxt";
-export const version = "0.5.0";
+export const version = "0.6.0";
 export const install = `cargo install --git ${repo} --tag v${version} --locked ruxt-web`;
 export const examples = [
   [
@@ -53,15 +53,15 @@ export function chapters(tr: boolean) {
       [
         t("Install Ruxt", "Ruxt kurulumu"),
         t(
-          "Choose one installer. The first three commands install the same CLI from ruxt.tech and require Node.js 18 or later. Choose Cargo to build the pinned Rust release directly.",
-          "Tek bir kurulum yöntemi seç. İlk üç komut aynı CLI paketini ruxt.tech üzerinden kurar ve Node.js 18 veya üstünü gerektirir. Rust sürümünü doğrudan derlemek için Cargo seç.",
+          "Choose one installer. The first three commands install the same CLI from GitHub Releases and require Node.js 18 or later. Choose Cargo to build the pinned Rust release directly.",
+          "Tek bir kurulum yöntemi seç. İlk üç komut aynı CLI paketini GitHub Releases üzerinden kurar ve Node.js 18 veya üstünü gerektirir. Rust sürümünü doğrudan derlemek için Cargo seç.",
         ),
       ],
       [
         t("Verify your environment", "Ortamı kontrol et"),
         t(
-          "Expect ruxt 0.5.0. If the command is missing, reopen the terminal and check the global bin directory of your package manager. For Cargo, include ~/.cargo/bin in PATH.",
-          "ruxt 0.5.0 görmelisin. Komut bulunamazsa terminali yeniden aç ve paket yöneticinin bin dizinini kontrol et. Cargo için ~/.cargo/bin PATH içinde olmalı.",
+          "Expect ruxt 0.6.0. If the command is missing, reopen the terminal and check the global bin directory of your package manager. For Cargo, include ~/.cargo/bin in PATH.",
+          "ruxt 0.6.0 görmelisin. Komut bulunamazsa terminali yeniden aç ve paket yöneticinin bin dizinini kontrol et. Cargo için ~/.cargo/bin PATH içinde olmalı.",
         ),
         "ruxt --version",
       ],
@@ -72,6 +72,14 @@ export function chapters(tr: boolean) {
           "journal klasörünün olmadığı dizinde çalıştır. CLI bir TypeScript projesi ve boş Git deposu oluşturur. Git yoksa --git kullanma. Sunucuyu açık bırak.",
         ),
         "ruxt new journal --ts --git\nruxt dev journal",
+      ],
+      [
+        t("Desktop and mobile preview", "Masaüstü ve mobil önizleme"),
+        t(
+          "Install Tauri CLI 2 and the platform SDKs. Use your own identifier. Devices embed the static export. Host APIs separately. Run ruxt app --help for build options.",
+          "Tauri CLI 2 ve platform SDK’larını kur. Kendine ait bir kimlik kullan. Cihaza statik çıktı paketlenir. API’leri ayrı sunucuda çalıştır. Derleme seçenekleri için ruxt app --help komutunu kullan.",
+        ),
+        "ruxt new notes --app\nruxt app init notes com.example.notes\nruxt app desktop dev notes\nruxt app android init notes\nruxt app ios init notes",
       ],
       [
         t("Find your files", "Dosyaları tanı"),

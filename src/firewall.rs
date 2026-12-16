@@ -123,11 +123,12 @@ impl Firewall {
         &self.policy.static_routes
     }
 }
-async fn inspect(
-    State(fw): State<Firewall>,
-    request: Request,
-    next: Next,
-) -> Result<Response, StatusCode> {
+async fn inspect(State(fw): State<Firewall>, request: Request, next: Next) -> Response {
+    let mut res = admit(&fw, request, next).await.into_response();
+    apply_headers(&mut res);
+    res
+}
+async fn admit(fw: &Firewall, request: Request, next: Next) -> Result<Response, StatusCode> {
     let _permit = fw
         .active
         .try_acquire()
@@ -187,6 +188,10 @@ async fn inspect(
             return Err(StatusCode::UNAUTHORIZED);
         }
     }
+    // Only identity-encoded JSON crosses the request boundary.
+    if headers.contains_key(header::CONTENT_ENCODING) {
+        return Err(StatusCode::UNSUPPORTED_MEDIA_TYPE);
+    }
     let (parts, body) = request.into_parts();
     let bytes = tokio::time::timeout(Duration::from_secs(10), to_bytes(body, 1024 * 1024))
         .await
@@ -208,9 +213,15 @@ async fn inspect(
     {
         return Err(StatusCode::UNSUPPORTED_MEDIA_TYPE);
     }
-    let mut res = next
+    if !bytes.is_empty() && !crate::payload::valid(&bytes) {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    let res = next
         .run(Request::from_parts(parts, Body::from(bytes)))
         .await;
+    Ok(res)
+}
+fn apply_headers(res: &mut Response) {
     res.headers_mut()
         .entry(header::X_CONTENT_TYPE_OPTIONS)
         .or_insert("nosniff".parse().unwrap());
@@ -250,7 +261,6 @@ async fn inspect(
     res.headers_mut()
         .entry(header::CACHE_CONTROL)
         .or_insert("no-store".parse().unwrap());
-    Ok(res.into_response())
 }
 
 #[cfg(test)]
@@ -307,7 +317,7 @@ mod tests {
         ] {
             let req = Request::post("/")
                 .header(header::CONTENT_TYPE, mime)
-                .body(Body::from(vec![0; n]))
+                .body(Body::from(if n == 2 { b"{}".to_vec() } else { vec![0; n] }))
                 .unwrap();
             assert_eq!(app.clone().oneshot(req).await.unwrap().status(), code);
         }

@@ -26,7 +26,7 @@ function Code({ code }: { code: string }) {
   );
 }
 function Installer({ tr }: { tr: boolean }) {
-  const target = "https://ruxt.tech/cli-" + version + ".tgz";
+  const target = repo + "/releases/download/v" + version + "/cli-" + version + ".tgz";
   const choices = [
     ["npm", "npm i -g " + target],
     ["bun", "bun add -g " + target],

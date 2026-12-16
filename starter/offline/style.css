@@ -1,0 +1,6 @@
+body { margin:0; background:#f6f4eb; color:#193e34; font: 1rem/1.5 system-ui,sans-serif }
+main { max-width:42rem; margin:auto; padding:clamp(1.5rem,8vw,5rem) 6vw }
+p { letter-spacing:.14em; font-size:.75rem; font-weight:700 }
+h1 { font:clamp(3rem,10vw,5rem)/1 Georgia,serif; margin:1.5rem 0 2rem }
+textarea { display:block; box-sizing:border-box; width:100%; padding:1rem; margin:.75rem 0; border:1px solid #819890; border-radius:.5rem; background:#fffef9; color:inherit; font:inherit; resize:vertical; outline-color:#176048 }
+output { font-size:.875rem }

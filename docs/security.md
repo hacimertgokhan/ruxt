@@ -27,3 +27,11 @@ The HTTP firewall supplies a default same-origin Content Security Policy for HTM
 The live example broadcasts public process uptime. A hub has one shared audience. Authorize before subscribing and partition by tenant or viewer. Native EventSource cannot attach a custom bearer header. Use an authenticated same-origin session or a streaming fetch client for private feeds. Never put credentials in event URLs.
 
 Each hub retains up to 64 JSON messages at 16 KiB each and permits 128 active subscriptions. Slow consumers disconnect if they lag behind the buffer. Connections receive keepalives every 15 seconds. Reconnecting subscribers receive only future messages. Do not rely on this API for durable delivery. Set proxy connection limits, timeouts and session revocation policy independently.
+
+## 0.6 request validation
+
+The shared HTTP layer checks the entire JSON document before native or script dispatch. It rejects duplicate object keys, trailing input, nesting beyond 64 levels and more than 32,768 values with HTTP 400. Send uncompressed JSON without Content-Encoding. Encoded requests return 415. Policy rejections also receive no-store, nosniff, frame and referrer defaults. Generated index and index.html aliases are checked during static export.
+
+Request bodies enter QuickJS through JSON parsing. Ruxt has no React Server Functions protocol. Only supported HTTP methods reach script exports. Source text stays in a shared, immutable project snapshot. Each request evaluates its imports in a fresh VM. Eight blocking render slots are available per runtime. The HTTP admission limit remains 32 per firewall. Budget the aggregate for multi-tenant services.
+
+Run `cargo audit --deny warnings` against the current lockfile and check the advisory date. A clean report covers known RustSec entries at scan time. Monitor upstream QuickJS, Oxc, Tauri, WebView and OS advisories and audit application dependencies independently. Never run an untrusted project, installer or native build hook.

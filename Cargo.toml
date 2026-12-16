@@ -1,6 +1,6 @@
 [package]
 name = "ruxt-web"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 description = "File-based static sites and server-rendered pages in Rust"
 repository = "https://github.com/hacimertgokhan/ruxt"
@@ -30,6 +30,7 @@ matchit = "0.8"
 mime_guess = "2"
 oxc = { version = "0.163", features = ["transformer", "codegen", "semantic"] }
 percent-encoding = "2"
+relative-path = "2"
 rquickjs = { version = "0.15", features = ["loader"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

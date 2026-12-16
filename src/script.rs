@@ -10,13 +10,14 @@ use oxc::{
     transformer::{JsxRuntime, TransformOptions, Transformer},
 };
 use rquickjs::{
-    CatchResultExt, Context, Module, Runtime,
-    loader::{BuiltinLoader, BuiltinResolver},
+    CatchResultExt, Context, Ctx, Error, Module, Runtime,
+    loader::{ImportAttributes, Loader, Resolver},
 };
 use std::{
     collections::BTreeMap,
     fs,
     path::Path,
+    sync::Arc,
     time::{Duration, Instant},
 };
 
@@ -51,9 +52,54 @@ fn compile(key: &str, src: &str) -> Result<String> {
     Ok(Codegen::new().build(&program).code)
 }
 
+// Only a requested module crosses the Rust/QuickJS boundary. Each VM still
+// gets its own evaluated module instances and globals.
+#[derive(Clone, Default, Hash)]
+pub(crate) struct Sources(Arc<BTreeMap<String, String>>);
+impl Sources {
+    pub fn insert(&mut self, key: String, source: String) {
+        Arc::make_mut(&mut self.0).insert(key, source);
+    }
+}
+impl Resolver for Sources {
+    fn resolve<'js>(
+        &mut self,
+        _: &Ctx<'js>,
+        base: &str,
+        name: &str,
+        _: Option<ImportAttributes<'js>>,
+    ) -> rquickjs::Result<String> {
+        let path = if name.starts_with('.') {
+            relative_path::RelativePath::new(base)
+                .parent()
+                .ok_or_else(|| Error::new_resolving(base, name))?
+                .join_normalized(name)
+                .to_string()
+        } else {
+            name.to_owned()
+        };
+        if self.0.contains_key(&path) {
+            Ok(path)
+        } else {
+            Err(Error::new_resolving(base, name))
+        }
+    }
+}
+impl Loader for Sources {
+    fn load<'js>(
+        &mut self,
+        ctx: &Ctx<'js>,
+        path: &str,
+        _: Option<ImportAttributes<'js>>,
+    ) -> rquickjs::Result<Module<'js>> {
+        let source = self.0.get(path).ok_or_else(|| Error::new_loading(path))?;
+        Module::declare(ctx.clone(), path, source.as_bytes())
+    }
+}
+
 #[derive(Default)]
 pub(crate) struct Scripts {
-    pub modules: BTreeMap<String, String>,
+    pub modules: Sources,
     pub routes: BTreeMap<String, String>,
     pub exportable: Vec<String>,
 }
@@ -104,7 +150,7 @@ impl Scripts {
     }
     pub fn link(&mut self) -> Result<()> {
         let mut paths = BTreeMap::new();
-        for key in self.modules.keys() {
+        for key in self.modules.0.keys() {
             let stem = key.rsplit_once('.').unwrap().0;
             ensure!(paths.insert(stem, key).is_none(), "duplicate module {stem}");
         }
@@ -161,13 +207,7 @@ impl Scripts {
         runtime.set_max_stack_size(512 * 1024);
         let until = Instant::now() + Duration::from_millis(500);
         runtime.set_interrupt_handler(Some(Box::new(move || Instant::now() >= until)));
-        let mut loader = BuiltinLoader::default();
-        let mut resolver = BuiltinResolver::default();
-        for (key, source) in &self.modules {
-            loader.add_module(key, source.as_bytes());
-            resolver.add_module(key);
-        }
-        runtime.set_loader(resolver, loader);
+        runtime.set_loader(self.modules.clone(), self.modules.clone());
         let ctx = Context::full(&runtime)?;
         let json = ctx
             .with(|ctx| -> Result<String> {

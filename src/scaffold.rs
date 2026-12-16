@@ -2,8 +2,8 @@ use anyhow::{Context, Result, ensure};
 use std::{fs, path::Path};
 pub fn create(root: &Path, language: &str) -> Result<()> {
     ensure!(
-        matches!(language, "--ts" | "--js" | "--rust" | "--live"),
-        "choose --ts, --js, --rust or --live"
+        matches!(language, "--ts" | "--js" | "--rust" | "--live" | "--app"),
+        "choose --ts, --js, --rust, --live or --app"
     );
     fs::create_dir(root).context("choose a new directory")?;
     let write = |key: &str, data: &str| -> Result<()> {
@@ -16,6 +16,22 @@ pub fn create(root: &Path, language: &str) -> Result<()> {
         ".gitignore",
         "/target/\n/dist/\n.ruxt-*\n.env*\nnode_modules/\n",
     )?;
+    if language == "--app" {
+        write("app/page.tsx", include_str!("../starter/offline/page.tsx"))?;
+        write(
+            "public/client.js",
+            include_str!("../starter/offline/client.js"),
+        )?;
+        write(
+            "public/style.css",
+            include_str!("../starter/offline/style.css"),
+        )?;
+        write("app/types.d.ts", include_str!("../starter/app/types.d.ts"))?;
+        write("tsconfig.json", include_str!("../starter/tsconfig.json"))?;
+        write("ruxt.config.json", r#"{"staticRoutes":["/"]}"#)?;
+        println!("Run ruxt app init {} com.example.notes", root.display());
+        return Ok(());
+    }
     if matches!(language, "--rust" | "--live") {
         write(
             "Cargo.toml",

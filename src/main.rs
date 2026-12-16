@@ -1,3 +1,4 @@
+mod platform;
 mod scaffold;
 use anyhow::{Result, bail};
 use axum::{
@@ -114,9 +115,12 @@ async fn main() -> Result<()> {
     }
     if matches!(command.as_str(), "--help" | "-h" | "") {
         println!(
-            "ruxt new <directory> [--ts|--js|--rust|--live] [--git]\nruxt dev|serve|build|preview|bundle|routes [project]\n  bundle  Prepare declared JS dependencies\n  routes  List registered paths\n  dev     Preview with live reload\n  serve   Serve static, SSR and API routes\n  build   Export static pages to dist\n  preview Serve the last static build on loopback"
+            "ruxt new <directory> [--ts|--js|--rust|--live|--app] [--git]\nruxt app --help   Desktop, Android and iOS packaging\nruxt dev|serve|build|preview|bundle|routes [project]\n  bundle  Prepare declared JS dependencies\n  routes  List registered paths\n  dev     Preview with live reload\n  serve   Serve static, SSR and API routes\n  build   Export static pages to dist\n  preview Serve the last static build on loopback"
         );
         return Ok(());
+    }
+    if command == "app" {
+        return platform::run(args.collect());
     }
     if command == "new" {
         let dir = args
@@ -124,7 +128,7 @@ async fn main() -> Result<()> {
             .ok_or_else(|| anyhow::anyhow!("specify a new project directory"))?;
         if matches!(dir.as_str(), "--help" | "-h") {
             println!(
-                "ruxt new <directory> [--ts|--js|--rust|--live] [--git]\n  --ts    TypeScript and TSX (default)\n  --js    JavaScript and JSX\n  --rust  Native Rust server\n  --live  TSX dashboard, browser module and Rust event stream\n  --git   Initialize a local repository on main"
+                "ruxt new <directory> [--ts|--js|--rust|--live|--app] [--git]\n  --ts    TypeScript and TSX (default)\n  --js    JavaScript and JSX\n  --rust  Native Rust server\n  --live  TSX dashboard, browser module and Rust event stream\n  --app   Offline cross-platform starter\n  --git   Initialize a local repository on main"
             );
             return Ok(());
         }
@@ -137,7 +141,7 @@ async fn main() -> Result<()> {
         for flag in args {
             match flag.as_str() {
                 "--git" if !git => git = true,
-                "--ts" | "--js" | "--rust" | "--live" if language.is_none() => {
+                "--ts" | "--js" | "--rust" | "--live" | "--app" if language.is_none() => {
                     language = Some(flag)
                 }
                 _ => bail!("choose one template and optionally --git"),

@@ -19,7 +19,7 @@ Build websites in **Rust, TypeScript or JavaScript**. Ruxt uses Axum for HTTP, O
 ## Install the CLI
 
 ```sh
-npm i -g https://ruxt.tech/cli-0.5.0.tgz
+npm i -g https://github.com/hacimertgokhan/ruxt/releases/download/v0.6.0/cli-0.6.0.tgz
 ruxt --version
 ```
 
@@ -30,7 +30,7 @@ The [installer guide](installer/README.md) includes bun, pnpm and checksum verif
 Use stable Rust, Cargo and a C compiler. The first build compiles QuickJS. For this repository, install the package named `ruxt-web` directly from GitHub.
 
 ```sh
-cargo install --git https://github.com/hacimertgokhan/ruxt --tag v0.5.0 --locked ruxt-web
+cargo install --git https://github.com/hacimertgokhan/ruxt --tag v0.6.0 --locked ruxt-web
 ruxt new journal --ts
 ruxt dev journal
 ```
@@ -42,6 +42,19 @@ Open [localhost:3000](http://127.0.0.1:3000/). Edit `journal/app/page.tsx` to se
 | TypeScript / TSX | `ruxt new blog --ts` | `ruxt dev blog` | npm, bun or pnpm |
 | JavaScript / JSX | `ruxt new blog --js` | `ruxt dev blog` | npm, bun or pnpm |
 | Rust | `ruxt new blog --rust` | `cargo run --manifest-path blog/Cargo.toml` | Cargo |
+
+## Desktop and mobile preview
+
+Install [Tauri prerequisites](docs/apps.md) and use a reverse domain identifier you own.
+
+```sh
+cargo install tauri-cli --version '^2' --locked
+ruxt new notes --app
+ruxt app init notes com.example.notes
+ruxt app desktop dev notes
+```
+
+The [app guide](docs/apps.md) covers Android, iOS, desktop builds and offline storage. Devices embed the public static export. Keep Rust APIs on a separate server.
 
 ## Build an example site
 
@@ -120,7 +133,7 @@ To use Ruxt in an existing Rust application, add the following dependency.
 
 ```toml
 [dependencies]
-ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.5.0" }
+ruxt = { package = "ruxt-web", git = "https://github.com/hacimertgokhan/ruxt", tag = "v0.6.0" }
 ```
 
 The CLI servers listen on loopback. Review the [request policy](docs/security.md) before deployment. The embedded engine runs trusted project code. It supports server JSX and compatible JavaScript libraries. React hydration, Node built-ins and native npm extensions are outside this preview.
