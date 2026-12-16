@@ -2383,6 +2383,9 @@ a:hover {
   row-gap: 0;
 }
 @media (min-width: 851px) and (max-width: 1000px) {
+  .explore > .explorer {
+    top: 100%;
+  }
   .locale summary span {
     display: none;
   }
