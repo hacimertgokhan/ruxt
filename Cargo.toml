@@ -26,7 +26,7 @@ harness = false
 anyhow = "1"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 axum = { version = "0.8", default-features = false, features = ["tokio", "http1", "json", "query"] }
-matchit = "0.8"
+matchit = "0.9"
 mime_guess = "2"
 oxc = { version = "0.163", features = ["transformer", "codegen", "semantic"] }
 percent-encoding = "2"
