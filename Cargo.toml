@@ -35,7 +35,7 @@ futures-util = { version = "0.3", default-features = false, features = ["std"] }
 axum = { version = "0.8", default-features = false, features = ["tokio", "http1", "json", "query"] }
 matchit = "0.8"
 mime_guess = "2"
-oxc = { version = "0.163", features = ["transformer", "codegen", "semantic"] }
+oxc = { version = "0.164", features = ["transformer", "codegen", "semantic"] }
 percent-encoding = "2"
 relative-path = "2"
 rquickjs = { version = "0.15", features = ["loader"] }
